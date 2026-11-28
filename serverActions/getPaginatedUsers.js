@@ -1,6 +1,7 @@
 "use server";
 
 import { dbConnect } from "@/config/db.config";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { users } from "@/schemas/user.schema";
 
 export async function getPaginatedUsers({
@@ -11,6 +12,13 @@ export async function getPaginatedUsers({
   status = "All Status",
 }) {
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+    if (res.role !== "admin")
+      return { success: false, message: "Only admin can take this action" };
+
     await dbConnect();
 
     const skip = (page - 1) * limit;
@@ -31,7 +39,7 @@ export async function getPaginatedUsers({
       users
         .find(query)
         .select(
-          "name role region country status email profileStatus specialization docNumber docFrontLink docBackLink companyEmail companyName repRole phone companySize taxId role profileStatus companyRegistrationDoc companyRegistrationDocPbId representativeIdDoc representativeIdDocPbId createdAt"
+          "name role region country status email profileStatus specialization docNumber docFrontLink docBackLink companyEmail companyName repRole phone companySize taxId role profileStatus companyRegistrationDoc companyRegistrationDocPbId representativeIdDoc representativeIdDocPbId createdAt",
         )
         .sort({ createdAt: -1 })
         .skip(skip)

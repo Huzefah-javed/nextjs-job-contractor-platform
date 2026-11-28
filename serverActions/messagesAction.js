@@ -11,7 +11,9 @@ export const MessageAction = async (
   messageType = "message",
 ) => {
   const res = await authAndGetUser();
-  if (!res.success) return { success: false };
+  if (!res.success) return { success: false, message: "Unauthorized access" };
+  if (res.profileStatus !== "approved")
+    return { success: false, message: "you are not approved by admin" };
   const senderId = res.id;
 
   try {

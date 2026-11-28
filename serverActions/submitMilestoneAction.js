@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/config/db.config";
 import { Escrow } from "@/schemas/escrow.schema";
 import { escrowMilestone } from "@/helpers/escrowApisFunc";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 
 export async function submitMilestoneAction(
   escrowId,
@@ -13,7 +14,13 @@ export async function submitMilestoneAction(
   contractorEmail,
 ) {
   try {
-   const res = await escrowMilestone.shipMilestone(
+    const response = await authAndGetUser();
+    if (!response.success)
+      return { success: false, message: "Unauthorized access" };
+    if (response.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+
+    const res = await escrowMilestone.shipMilestone(
       transactionId,
       escrowMilestoneId,
       contractorEmail,

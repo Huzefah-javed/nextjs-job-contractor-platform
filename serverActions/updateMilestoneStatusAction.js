@@ -1,6 +1,7 @@
 "use server";
 
 import { dbConnect } from "@/config/db.config";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { escrowMilestone } from "@/helpers/escrowApisFunc";
 import { Escrow } from "@/schemas/escrow.schema";
 import { ProjectPost } from "@/schemas/project.schema";
@@ -14,6 +15,11 @@ export async function updateMilestoneStatusAction(
   escrowMilestoneId,
 ) {
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+
     const allowedStatuses = ["approved", "underprogress"];
     let normalizedStatus = newStatus?.toLowerCase();
 
@@ -21,7 +27,6 @@ export async function updateMilestoneStatusAction(
       return { success: false, message: "Invalid status value provided" };
     }
     if (normalizedStatus === "approved") {
-
       const res = await escrowMilestone.receiveMilestone(
         transactionId,
         escrowMilestoneId,

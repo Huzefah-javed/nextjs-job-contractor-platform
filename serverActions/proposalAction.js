@@ -19,7 +19,9 @@ import { revalidatePath } from "next/cache";
 export async function submitProposalAction(prevState, formData) {
   try {
     const res = await authAndGetUser();
-    if (!res.success) return { success: false, msg: "UnAuthorized" };
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
 
     const contractorId = res.id;
 

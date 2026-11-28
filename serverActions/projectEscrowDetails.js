@@ -6,9 +6,10 @@ import { Escrow } from "@/schemas/escrow.schema";
 
 export async function projectEscrowDetails(projectId) {
   try {
-    await dbConnect();
     const res = await authAndGetUser();
-    if (!res.success) return { success: false };
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
 
     let selectedFields =
       "clientEscrowStatus proposalEscrowStatus transactionId";
@@ -17,6 +18,7 @@ export async function projectEscrowDetails(projectId) {
     if (res.role === "contractor")
       selectedFields += " contractorNextUrl contractorEscrowVerified";
 
+    await dbConnect();
     const result = await Escrow.findOne({ projectId })
       .select(selectedFields)
       .lean();
@@ -27,7 +29,7 @@ export async function projectEscrowDetails(projectId) {
     ) {
       result.paymentLink = `https://www.escrow-sandbox.com/transactions/${result?.transactionId}/payment`;
     }
-    if( result.clientEscrowStatus === "payment_sent"){
+    if (result.clientEscrowStatus === "payment_sent") {
       result.checkStatusLink = `https://www.escrow-sandbox.com/transactions/${result?.transactionId}`;
     }
     return {

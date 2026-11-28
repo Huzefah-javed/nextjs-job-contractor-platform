@@ -7,7 +7,10 @@ import mongoose from "mongoose";
 
 export const gettingChatsForContractors = async () => {
   const res = await authAndGetUser();
-  if (!res.success) return { success: false };
+  if (!res.success) return { success: false, message: "Unauthorized access" };
+  if (res.profileStatus !== "approved")
+    return { success: false, message: "you are not approved by admin" };
+
   const contractorId = res.id;
 
   const objId = new mongoose.Types.ObjectId(contractorId);
@@ -72,6 +75,6 @@ export const gettingChatsForContractors = async () => {
     return { success: true, response };
   } catch (error) {
     console.log(error);
-    return { success: false, error: error };
+    return { success: false, error: "something went wrong" };
   }
 };

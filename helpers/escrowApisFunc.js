@@ -190,6 +190,82 @@ export const createTransaction = async ({
   return data;
 };
 
+export async function checkTransactionDetails({
+  transaction_id,
+  event,
+  item_ids,
+}) {
+  try {
+    const response = await escrowApi.get(`/transaction/${transaction_id}`);
+    const resultData = response.data;
+
+    const allItems = resultData?.items || [];
+    const ids = (item_ids || []).map((id) => String(id));
+    const selectedItems = allItems.filter((item) =>
+      ids.includes(String(item?.id)),
+    );
+
+    if (event === "agree") {
+      const parties = resultData?.parties || [];
+      return (
+        parties.length > 0 && parties.every((party) => party?.agreed === true)
+      );
+    }
+
+    if (event === "payment_approved") {
+      return (
+        allItems.length > 0 &&
+        allItems.every(
+          (item) => item?.schedule?.[0]?.status?.payment_received === true,
+        )
+      );
+    }
+
+    if (event === "payment_sent") {
+      return (
+        allItems.length > 0 &&
+        allItems.every(
+          (item) =>
+            item?.schedule?.[0]?.status?.payment_sent === true &&
+            item?.schedule?.[0]?.status?.payment_received !== true,
+        )
+      );
+    }
+
+    if (event === "ship") {
+      return (
+        selectedItems.length > 0 &&
+        selectedItems.every(
+          (item) =>
+            item?.status?.shipped === true &&
+            item?.status?.received !== true &&
+            item?.status?.accepted !== true,
+        )
+      );
+    }
+
+    if (event === "receive") {
+      return (
+        selectedItems.length > 0 &&
+        selectedItems.every(
+          (item) =>
+            item?.status?.received === true && item?.status?.accepted !== true,
+        )
+      );
+    }
+
+    if (event === "accept") {
+      return (
+        selectedItems.length > 0 &&
+        selectedItems.every((item) => item?.status?.accepted === true)
+      );
+    }
+
+    return false;
+  } catch (error) {
+    return false;
+  }
+}
 async function triggerTransactionAction(transactionId, action, customerEmail) {
   const response = await escrowApi.patch(
     `/transaction/${transactionId}`,

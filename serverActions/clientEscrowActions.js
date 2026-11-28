@@ -10,7 +10,9 @@ import mongoose from "mongoose";
 export async function getClientPendingEscrowJobs() {
   try {
     const res = await authAndGetUser();
-    if (!res.success) return { success: false };
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
     const userId = new mongoose.Types.ObjectId(res.id);
     await dbConnect();
 

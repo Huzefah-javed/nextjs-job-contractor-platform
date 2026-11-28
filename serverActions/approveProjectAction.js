@@ -5,8 +5,7 @@ import { ProjectPost } from "@/schemas/project.schema";
 import mongoose from "mongoose";
 
 export async function approveProjectAction(projectId) {
-
-    try {
+  try {
     if (
       !projectId ||
       typeof projectId !== "string" ||
@@ -18,8 +17,14 @@ export async function approveProjectAction(projectId) {
       };
     }
 
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+    if (res.role !== "admin") return { success: false, message: "Only admin can take this action" };
+
     const targetObjectId = new mongoose.Types.ObjectId(projectId);
-    
+
     await dbConnect();
 
     const updatedProject = await ProjectPost.findByIdAndUpdate(targetObjectId, {
@@ -34,14 +39,13 @@ export async function approveProjectAction(projectId) {
     }
 
     return {
-      success: true
+      success: true,
     };
-    
   } catch (error) {
     console.error("Error approving project:", error);
     return {
       success: false,
-      message:"something went wrong"
-     };
+      message: "something went wrong",
+    };
   }
 }

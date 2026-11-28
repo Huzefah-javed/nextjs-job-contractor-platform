@@ -1,6 +1,7 @@
 "use server";
 
 import { dbConnect } from "@/config/db.config";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { ProjectPost } from "@/schemas/project.schema";
 
 export async function getProjectsPaginatedAction(
@@ -9,6 +10,13 @@ export async function getProjectsPaginatedAction(
   projectStatus = "pending",
 ) {
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+    if (res.role !== "admin")
+      return { success: false, message: "Only admin can take this action" };
+
     await dbConnect();
 
     const currentPage = Math.max(1, parseInt(page, 10));

@@ -1,4 +1,5 @@
 import { dbConnect } from "@/config/db.config";
+import { checkTransactionDetails } from "@/helpers/escrowApisFunc";
 import { Escrow } from "@/schemas/escrow.schema";
 import { ProjectPost } from "@/schemas/project.schema";
 import mongoose from "mongoose";
@@ -12,6 +13,14 @@ export async function POST(req) {
 
     const { event, transaction_id, item_ids } = body;
     console.log(body);
+    const isHappened = await checkTransactionDetails({
+      event,
+      item_ids,
+      transaction_id,
+    });
+    if (!isHappened) {
+      return NextResponse.json({ received: false }, { status: 403 });
+    }
     switch (event) {
       case "agree":
         await Escrow.updateOne(

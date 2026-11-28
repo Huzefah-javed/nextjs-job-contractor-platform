@@ -8,7 +8,10 @@ import { projectPostSchema } from "@/validations/project.validation";
 
 export const postProjectAction = async (prevState, form) => {
   const res = await authAndGetUser();
-  if (!res.success) return { success: false };
+  if (!res.success) return { success: false, message: "Unauthorized access" };
+  if (res.profileStatus !== "approved")
+    return { success: false, message: "you are not approved by admin" };
+
   form.clientId = res.id;
 
   let fileToUpload = form?.imageFiles?.length > 0 ? form.imageFiles : [];
@@ -18,7 +21,7 @@ export const postProjectAction = async (prevState, form) => {
     const uploadResponse = await Promise.all(
       fileToUpload.map((file) => uploadToCloud(file, "projectsFiles")),
     );
-    
+
     if (Object.hasOwn(form, "documentFile")) {
       form.documentFile = uploadResponse[uploadResponse.length - 1];
       form.imageFiles = uploadResponse.slice(0, uploadResponse.length - 1);

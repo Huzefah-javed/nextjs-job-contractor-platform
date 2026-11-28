@@ -9,7 +9,9 @@ import mongoose from "mongoose";
 
 export const gettingChatsForClients = async () => {
   const res = await authAndGetUser();
-  if (!res.success) return { success: false };
+  if (!res.success) return { success: false, message: "Unauthorized access" };
+  if (res.profileStatus !== "approved")
+    return { success: false, message: "you are not approved by admin" };
   const clientId = new mongoose.Types.ObjectId(res.id);
 
   try {
@@ -82,12 +84,15 @@ export const gettingChatsForClients = async () => {
 export const readMsgAction = async (chatId, senderId) => {
   if (!senderId || !chatId) return false;
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
     await dbConnect();
     await Message.updateMany(
       { chatId, senderId: { $ne: senderId } },
       { read: true },
     );
-    console.log("success ");
     return true;
   } catch (err) {
     console.log(err);

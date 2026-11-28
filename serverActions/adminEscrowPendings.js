@@ -5,9 +5,16 @@ import { Escrow } from "@/schemas/escrow.schema";
 import { Proposal } from "@/schemas/proposal.schema";
 import { users } from "@/schemas/user.schema";
 import { ProjectPost } from "@/schemas/project.schema";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
+import { success } from "zod";
 
 export async function getPendingEscrowProjectsAction() {
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+
     await dbConnect();
 
     const projects = await Escrow.aggregate([

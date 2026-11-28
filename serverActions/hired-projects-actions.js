@@ -14,9 +14,11 @@ export async function getHiredProjects(filter) {
   try {
     await dbConnect();
     const response = await authAndGetUser();
-    if (!response.success) {
-      return { success: false, message: "Unauthorized. Please log in." };
-    }
+    if (!response.success)
+      return { success: false, message: "Unauthorized access" };
+    if (response.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+
     const userId = new mongoose.Types.ObjectId(response.id);
     let query = {};
     if (filter === "active") {
@@ -140,15 +142,19 @@ export async function getHiredProjects(filter) {
 
 export async function reviewMilestonesAction({ projectId, action }) {
   try {
-    await dbConnect();
     const res = await authAndGetUser();
-    if (!res?.success) return { success: false };
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+    if (res.role !== "admin")
+      return { success: false, message: "Only admin can take this action" };
 
     const newStatus = action === "approve" ? "approved" : "rejected";
     const objectJobId = new mongoose.Types.ObjectId(projectId);
     const query = { milestoneApproved: newStatus };
     if (newStatus === "approved") query.projectPhase = "pendingEscrowCreation";
 
+    await dbConnect();
     await ProjectPost.findByIdAndUpdate(objectJobId, query);
 
     revalidatePath("/client/hiredProjects");

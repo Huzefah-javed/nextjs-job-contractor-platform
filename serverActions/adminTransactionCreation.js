@@ -28,6 +28,9 @@ export async function transactionCreationAction({
     if (!res?.success) {
       return { success: false, message: "Unauthorized access" };
     }
+    if(res.profileStatus !== "approved") return {success: false, message:"you are not approved by admin"}
+    
+
     if (res.id === senderId)
       return {
         success: false,

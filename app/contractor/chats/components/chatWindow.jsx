@@ -24,27 +24,32 @@ export default function ChatWindow({ active, setMessages, messages }) {
   useEffect(() => {
     async function fetchMsgs() {
       try {
-        setIsLoadingMore(true);
-        const res = await MessageLoadAction(active.chatId, page);
-        if (res.success)
-          if (res.response.length !== 0) {
-            if (res.response[0].chatId === messages[0]?.chatId) {
-              setMessages((prev) => [...res.response, ...prev]);
-            } else {
-              setMessages(res.response);
-            }
-          }
+        setPage(1);
+        const res = await MessageLoadAction(active.chatId, 1);
+        if (res.success) setMessages(res.response);
       } catch (e) {
         console.log("error: ", e.message);
-      } finally {
-        setIsLoadingMore(false);
       }
     }
     fetchMsgs();
-    return () => readMsgAction(active.chatId, active.contractorId);
-  }, [active.chatId, page]);
+    return () => readMsgAction(active.chatId, active.clientId);
+  }, [active.chatId]);
 
-  const handleLoadMoreMessages = () => setPage((prev) => prev + 1);
+  const handleLoadMoreMessages = async () => {
+    try {
+      setIsLoadingMore(true);
+      setPage((prev) => prev + 1);
+      const res = await MessageLoadAction(active.chatId, page + 1);
+      if (res.success)
+        if (res.response?.length !== 0) {
+          setMessages((prev) => [...res.response, ...prev]);
+        }
+    } catch (e) {
+      console.log("error: ", e.message);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const handleSend = async (e) => {
     e.preventDefault();

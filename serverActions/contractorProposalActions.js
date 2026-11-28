@@ -9,13 +9,15 @@ import { users } from "@/schemas/user.schema";
 export async function getPendingTermsProposals() {
   try {
     const res = await authAndGetUser();
-    if (!res.success) return { success: false };
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
     const contractorId = res.id;
     await dbConnect();
     const proposals = await Proposal.find({
       contractorId: contractorId,
       escrowStatus: "termsPending",
-      status:"accepted"
+      status: "accepted",
     })
       .populate({
         path: "jobId",

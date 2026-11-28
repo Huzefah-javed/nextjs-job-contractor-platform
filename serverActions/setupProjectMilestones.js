@@ -1,9 +1,15 @@
 "use server";
 
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { ProjectPost } from "@/schemas/project.schema";
 
 export async function setupProjectMilestones(projectId, milestones) {
   try {
+    const res = await authAndGetUser();
+    if (!res.success) return { success: false, message: "Unauthorized access" };
+    if (res.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+
     const formattedMilestones = milestones.map((milestone) => {
       const numWeeks = parseFloat(milestone.weeks) || 0;
       return {
@@ -21,7 +27,7 @@ export async function setupProjectMilestones(projectId, milestones) {
         milestoneApproved: "pending",
         milestones: formattedMilestones,
       },
-      { new: true }
+      { new: true },
     );
 
     if (!updatedDocument) {
@@ -29,7 +35,6 @@ export async function setupProjectMilestones(projectId, milestones) {
     }
 
     return { success: true, message: "Milestones configured successfully!" };
-    
   } catch (error) {
     console.error("Error setting up milestones:", error);
     return { success: false, error: error.message };

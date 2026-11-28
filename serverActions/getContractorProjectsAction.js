@@ -7,11 +7,12 @@ import mongoose from "mongoose";
 
 export async function getContractorProjectsAction(phase = "active") {
   try {
-    await dbConnect();
     const response = await authAndGetUser();
-    if (!response.success) {
-      return { success: false, message: "Unauthorized. Please log in." };
-    }
+    if (!response.success)
+      return { success: false, message: "Unauthorized access" };
+    if (response.profileStatus !== "approved")
+      return { success: false, message: "you are not approved by admin" };
+    await dbConnect();
     const contractorId = response.id;
 
     const projectMatch = {
