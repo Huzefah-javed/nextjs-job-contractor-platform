@@ -176,7 +176,7 @@ export default function ClientMilestoneReviewModal({
                           </span>
                         ) : isApproved ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2 py-1 rounded-md border border-[#16A34A]/20">
-                            Admin to release funds
+                            Client approved
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-100">

@@ -16,7 +16,7 @@ export default function MilestoneUpdateModal({
 }) {
   const [loading, setLoading] = useState(false);
 
-  async function handleProjectSubmit(milestoneId,escrowMilestoneId) {
+  async function handleProjectSubmit(milestoneId, escrowMilestoneId) {
     if (!escrowId) {
       console.error("escrow ID is not available.");
       return;
@@ -137,7 +137,12 @@ export default function MilestoneUpdateModal({
                       <td className="px-6 py-4 text-right whitespace-nowrap">
                         {isUnderProgress ? (
                           <button
-                            onClick={() => handleProjectSubmit(milestone._id, milestone.escrowMilestoneId)}
+                            onClick={() =>
+                              handleProjectSubmit(
+                                milestone._id,
+                                milestone.escrowMilestoneId,
+                              )
+                            }
                             className="px-5 py-2.5 rounded-full font-medium text-xs transition-all inline-flex items-center justify-center gap-2 shadow-sm bg-[#16A34A] hover:bg-green-700 text-white cursor-pointer"
                           >
                             Submit Work
@@ -145,7 +150,7 @@ export default function MilestoneUpdateModal({
                         ) : isPending ? (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200/60">
                             <Clock size={13} />
-                            Awaiting Review / Escrow
+                            Awaiting Review
                           </span>
                         ) : isCompleted ? (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A] bg-[#16A34A]/10 px-3 py-1.5 rounded-lg border border-[#16A34A]/20">
@@ -154,7 +159,7 @@ export default function MilestoneUpdateModal({
                           </span>
                         ) : isApproved ? (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A] bg-[#16A34A]/10 px-3 py-1.5 rounded-lg border border-[#16A34A]/20">
-                            Admin to release fund
+                            Client approved
                           </span>
                         ) : (
                           <span className="text-xs text-gray-400 italic">

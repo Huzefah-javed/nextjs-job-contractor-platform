@@ -51,6 +51,7 @@ export async function POST(req) {
             arrayFilters: [{ "elem.escrowMilestoneId": { $in: item_ids } }],
           },
         );
+        break;
       case "receive":
         const response = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
