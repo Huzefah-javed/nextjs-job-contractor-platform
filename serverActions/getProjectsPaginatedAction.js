@@ -14,8 +14,6 @@ export async function getProjectsPaginatedAction(
     if (!res.success) return { success: false, message: "Unauthorized access" };
     if (res.profileStatus !== "approved")
       return { success: false, message: "you are not approved by admin" };
-    if (res.role !== "admin")
-      return { success: false, message: "Only admin can take this action" };
 
     await dbConnect();
 

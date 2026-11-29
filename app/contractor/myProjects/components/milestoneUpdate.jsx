@@ -93,6 +93,8 @@ export default function MilestoneUpdateModal({
                   const isCompleted = statusStr === "completed";
                   const isPending = statusStr === "pending";
                   const isApproved = statusStr === "approved";
+                  const isCompletedWithPayment =
+                    statusStr === "completedWithPayment";
 
                   // Dynamic Badge & Status Styling
                   let statusClasses = "bg-gray-100 text-gray-600";
@@ -102,7 +104,11 @@ export default function MilestoneUpdateModal({
                   } else if (isPending) {
                     statusClasses =
                       "bg-amber-50 text-amber-600 border border-amber-100";
-                  } else if (isCompleted) {
+                  } else if (
+                    isCompleted ||
+                    isCompletedWithPayment ||
+                    isApproved
+                  ) {
                     statusClasses =
                       "bg-[#16A34A]/10 text-[#16A34A] border border-[#16A34A]/20";
                   }
@@ -155,11 +161,15 @@ export default function MilestoneUpdateModal({
                         ) : isCompleted ? (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A] bg-[#16A34A]/10 px-3 py-1.5 rounded-lg border border-[#16A34A]/20">
                             <CheckCircle2 size={13} />
-                            Completed
+                            Completed payment in inspection period (1 day)
                           </span>
                         ) : isApproved ? (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A] bg-[#16A34A]/10 px-3 py-1.5 rounded-lg border border-[#16A34A]/20">
                             Client approved
+                          </span>
+                        ) : isCompletedWithPayment ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2 py-1 rounded-md border border-[#16A34A]/20">
+                            Completed with payment
                           </span>
                         ) : (
                           <span className="text-xs text-gray-400 italic">

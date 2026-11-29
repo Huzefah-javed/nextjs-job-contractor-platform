@@ -55,7 +55,7 @@ export async function POST(req) {
       case "receive":
         const response = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
-          { "milestones.$[elem].status": "approved" },
+          { "milestones.$[elem].status": "completed" },
           {
             arrayFilters: [{ "elem.escrowMilestoneId": { $in: item_ids } }],
             returnDocument: "after",
@@ -67,7 +67,7 @@ export async function POST(req) {
       case "accept":
         const res = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
-          { "milestones.$[elem].status": "completed" },
+          { "milestones.$[elem].status": "completedWithPayment" },
           {
             arrayFilters: [{ "elem.escrowMilestoneId": { $in: item_ids } }],
             returnDocument: "after",
@@ -75,7 +75,7 @@ export async function POST(req) {
         );
 
         let approvedMilestones = res.milestones.filter(
-          (p) => p.status === "approved",
+          (p) => p.status === "completedWithPayment",
         ).length;
         let totalMilestones = res.milestones.length;
 
@@ -83,6 +83,7 @@ export async function POST(req) {
           await Promise.all([
             Escrow.findByIdAndUpdate(res._id, {
               isProjectCompleted: true,
+              milestoneReleaseRequired: false,
             }),
             ProjectPost.findOneAndUpdate(
               { escrowId: res._id },

@@ -18,6 +18,10 @@ const escrowSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    milestoneReleaseRequired: {
+      type: Boolean,
+      default: false,
+    },
     milestones: [
       {
         title: {
@@ -33,7 +37,7 @@ const escrowSchema = new mongoose.Schema(
         },
         status: {
           type: String,
-          enum: ["underProgress", "pending", "approved", "completed"],
+          enum: ["underProgress", "pending", "approved", "completed", "completedWithPayment"],
           default: "underProgress",
         },
         deadline: {

@@ -14,7 +14,7 @@ export async function getPendingEscrowProjectsAction() {
     if (!res.success) return { success: false, message: "Unauthorized access" };
     if (res.profileStatus !== "approved")
       return { success: false, message: "you are not approved by admin" };
-
+    
     await dbConnect();
 
     const projects = await Escrow.aggregate([
@@ -59,6 +59,7 @@ export async function getPendingEscrowProjectsAction() {
             $ifNull: ["$project.projectTitle", "Untitled Project"],
           },
           clientName: { $ifNull: ["$client.name", "Unknown Client"] },
+          clientEmail: { $ifNull: ["$client.email", "$client.companyEmail", "Unknown Client"] },
           contractorName: {
             $ifNull: ["$contractor.name", "Unknown Contractor"],
           },

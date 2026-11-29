@@ -98,6 +98,8 @@ export default function ClientMilestoneReviewModal({
                   const isPending = statusStr === "pending";
                   const isApproved = statusStr === "approved";
                   const isCompleted = statusStr === "completed";
+                  const isCompletedWithPayment =
+                    statusStr === "completedWithPayment";
 
                   // Dynamic Badge Styling
                   let statusClasses = "bg-gray-100 text-gray-600";
@@ -107,7 +109,11 @@ export default function ClientMilestoneReviewModal({
                   } else if (isPending) {
                     statusClasses =
                       "bg-amber-50 text-amber-700 border border-amber-200";
-                  } else if (isCompleted || isApproved) {
+                  } else if (
+                    isCompleted ||
+                    isApproved ||
+                    isCompletedWithPayment
+                  ) {
                     statusClasses =
                       "bg-[#16A34A]/10 text-[#16A34A] border border-[#16A34A]/20";
                   }
@@ -172,11 +178,15 @@ export default function ClientMilestoneReviewModal({
                         ) : isCompleted ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2 py-1 rounded-md border border-[#16A34A]/20">
                             <CheckCircle2 size={12} />
-                            Completed
+                            Completed but payment in inspection period (1 day)
                           </span>
                         ) : isApproved ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2 py-1 rounded-md border border-[#16A34A]/20">
-                            Client approved
+                            Admin to release fund
+                          </span>
+                        ) : isCompletedWithPayment ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2 py-1 rounded-md border border-[#16A34A]/20">
+                            completed with payment
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-100">

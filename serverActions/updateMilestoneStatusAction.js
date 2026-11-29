@@ -13,6 +13,8 @@ export async function updateMilestoneStatusAction(
   clientEmail,
   transactionId,
   escrowMilestoneId,
+  allReleaseStatusDone = false,
+  allMilestoneDone = false,
 ) {
   try {
     const res = await authAndGetUser();
@@ -20,13 +22,19 @@ export async function updateMilestoneStatusAction(
     if (res.profileStatus !== "approved")
       return { success: false, message: "you are not approved by admin" };
 
-    const allowedStatuses = ["approved", "underprogress"];
+    let allowedStatuses;
+    if (res.role === "admin") {
+      allowedStatuses = ["completed"];
+    } else {
+      allowedStatuses = ["approved", "underprogress"];
+    }
+
     let normalizedStatus = newStatus?.toLowerCase();
 
     if (!allowedStatuses.includes(normalizedStatus.toLowerCase())) {
       return { success: false, message: "Invalid status value provided" };
     }
-    if (normalizedStatus === "approved") {
+    if (normalizedStatus === "completed" && res.role === "admin") {
       const res = await escrowMilestone.receiveMilestone(
         transactionId,
         escrowMilestoneId,
@@ -39,6 +47,15 @@ export async function updateMilestoneStatusAction(
     const updateFieldQuery = {
       $set: { "milestones.$.status": newStatus },
     };
+
+    if (allReleaseStatusDone && res.role === "admin") {
+      updateFieldQuery.$set.milestoneReleaseRequired = false;
+    }
+
+    if (allMilestoneDone && res.role === "admin") {
+      updateFieldQuery.$set.milestoneReleaseRequired = false;
+      updateFieldQuery.$set.isProjectCompleted = true;
+    }
 
     if (normalizedStatus === "approved") {
       updateFieldQuery.$set.milestoneReleaseRequired = true;

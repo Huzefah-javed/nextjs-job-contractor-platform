@@ -10,82 +10,6 @@ const SUMMARY_STATS = [
   { label: "Platform Fees Collected", value: "$26,480" },
 ];
 
-const PROJECTS_DATA = [
-  {
-    id: "proj-1",
-    title: "Retail Buildout – San Francisco",
-    contractor: "Prime Build Co.",
-    client: "Bennett Development Group",
-    milestoneAmount: "$4,500",
-    transactionId: "#ESC-284739",
-    statusText: "Pending Release (Escrow.com)",
-    statusVariant: "pending",
-    showMilestones: true,
-    milestones: [
-      {
-        id: "MS-101",
-        name: "Site Preparation & Demolition",
-        amount: "$2,500",
-        status: "Released",
-        isReleased: true,
-      },
-      {
-        id: "MS-102",
-        name: "Foundation Complete",
-        amount: "$4,500",
-        status: "Completed",
-        isReleased: false,
-      },
-      {
-        id: "MS-103",
-        name: "Framing & Structural Interior",
-        amount: "$6,200",
-        status: "In Progress",
-        isReleased: false,
-      },
-    ],
-  },
-  {
-    id: "proj-2",
-    title: "Electrical Upgrade – San Diego",
-    contractor: "WestGrid Electrical",
-    client: "Harper Holdings LLC",
-    milestoneAmount: "$3,200",
-    transactionId: "#ESC-284739",
-    statusText: "Client Approved – Awaiting Escrow Release",
-    statusVariant: "approved",
-    showMilestones: false,
-    milestones: [
-      {
-        id: "MS-201",
-        name: "Phase 1 Wiring",
-        amount: "$3,200",
-        status: "Completed",
-        isReleased: false,
-      },
-    ],
-  },
-  {
-    id: "proj-3",
-    title: "HVAC Replacement – Los Angeles",
-    contractor: "AirFlow Systems",
-    client: "UrbanStruct Builders",
-    milestoneAmount: "$5,800",
-    transactionId: "#ESC-284739",
-    statusText: "Funds Released",
-    statusVariant: "released",
-    showMilestones: false,
-    milestones: [
-      {
-        id: "MS-301",
-        name: "Installation Complete",
-        amount: "$5,800",
-        status: "Released",
-        isReleased: true,
-      },
-    ],
-  },
-];
 
 export default async function EscrowActivityPage() {
   const data = await getPendingEscrowProjectsAction();
@@ -118,17 +42,17 @@ export default async function EscrowActivityPage() {
           {data?.data?.map((project) => (
             <EscrowProjectCard
               key={project._id}
+              escrowId={project._id}
               title={project.projectTitle}
               contractor={project.contractorName}
               client={project.clientName}
+              clientEmail={project.clientEmail}
               milestoneAmount={project.milestones.reduce(
                 (a, elem) => (a += Number(elem.amount)),
                 0,
               )}
               transactionId={project.transactionId}
-              statusText={project.statusText}
-              statusVariant={project.statusVariant}
-              showMilestones={project.showMilestones}
+              statusText={"Release milestones"}
               milestones={project.milestones}
             />
           ))}

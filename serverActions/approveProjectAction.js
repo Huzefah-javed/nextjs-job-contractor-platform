@@ -1,6 +1,7 @@
 "use server";
 
 import { dbConnect } from "@/config/db.config";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { ProjectPost } from "@/schemas/project.schema";
 import mongoose from "mongoose";
 

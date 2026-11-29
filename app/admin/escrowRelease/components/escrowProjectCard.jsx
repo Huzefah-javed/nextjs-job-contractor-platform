@@ -6,15 +6,14 @@ import AdminMilestoneReviewModal from "./AdminMilestonesSetup";
 export default function EscrowProjectCard({
   title,
   contractor,
+  escrowId,
   client,
+  clientEmail,
   milestoneAmount,
   transactionId,
   statusText,
-  statusVariant = "pending", // "pending" | "approved" | "released"
-  showMilestones = false,
-  onToggleMilestones,
+  statusVariant = "pending", 
   milestones = [],
-  onReleaseMilestone,
 }) {
   const [milestoneAppear, setMilestoneAppear] = useState(false);
 
@@ -82,22 +81,13 @@ export default function EscrowProjectCard({
         </div>
       </div>
 
-      {/* Expandable Milestones Section */}
-      {showMilestones && (
-        <div className="mt-5 pt-5 border-t border-[#EAEAEA]">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-[14px] font-semibold text-[#1A1A1A]">
-              Project Milestones ({milestones.length})
-            </h3>
-            <span className="text-[12px] text-[#9E9E9E]">
-              Release funds individually per completed milestone
-            </span>
-          </div>
-        </div>
-      )}
+    
       {milestoneAppear && (
         <AdminMilestoneReviewModal
           milestones={milestones}
+          escrowId={escrowId}
+          transactionId={transactionId}
+          clientEmail={clientEmail}
           onClose={() => setMilestoneAppear(false)}
         />
       )}

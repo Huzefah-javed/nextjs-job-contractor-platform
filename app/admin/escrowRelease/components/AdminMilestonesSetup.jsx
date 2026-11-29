@@ -7,21 +7,58 @@ import LoadingSpinner from "@/app/loading";
 
 export default function AdminMilestoneReviewModal({
   milestones,
-  projectId,
+  escrowId,
+  transactionId,
+  clientEmail,
   onClose,
-  onUpdateStatus,
 }) {
   const [loading, setLoading] = useState(false);
 
-  async function handleReleaseFunds(milestoneId) {
+  async function handleReleaseFunds(milestoneId, escrowMilestoneId) {
     try {
       setLoading(true);
-      // Releasing funds transitions the client-approved milestone to 'completed'
-      const res = await updateMilestoneStatusAction(
-        projectId,
-        milestoneId,
-        "completed",
+      const allReleaseStatusDone = milestones.every(
+        (m) =>
+          m.status !== "approved" || m.escrowMilestoneId === escrowMilestoneId,
       );
+      const allMilestoneDone = milestones.every(
+        (m) =>
+          m.status === "completed" || m.escrowMilestoneId === escrowMilestoneId,
+      );
+      let res;
+      if (!allReleaseStatusDone && !allMilestoneDone) {
+        res = await updateMilestoneStatusAction(
+          escrowId,
+          milestoneId,
+          "completed",
+          clientEmail,
+          transactionId,
+          escrowMilestoneId,
+        );
+      }
+      if (allReleaseStatusDone && !allMilestoneDone) {
+        res = await updateMilestoneStatusAction(
+          escrowId,
+          milestoneId,
+          "completed",
+          clientEmail,
+          transactionId,
+          escrowMilestoneId,
+          true,
+        );
+      }
+      if (allReleaseStatusDone && allMilestoneDone) {
+        res = await updateMilestoneStatusAction(
+          escrowId,
+          milestoneId,
+          "completed",
+          clientEmail,
+          transactionId,
+          escrowMilestoneId,
+          true,
+          true,
+        );
+      }
       if (res.success) {
         console.log(res.message);
         if (onUpdateStatus) onUpdateStatus();
@@ -85,12 +122,11 @@ export default function AdminMilestoneReviewModal({
                     milestone.status?.toLowerCase().trim() || "";
 
                   // Strictly the 4 milestone statuses
-                  const isUnderProgress =
-                    statusStr === "underprogress" ||
-                    statusStr === "under progress";
+                  const isUnderProgress = statusStr === "underProgress";
                   const isPending = statusStr === "pending";
                   const isApproved = statusStr === "approved";
                   const isCompleted = statusStr === "completed";
+                  const isCompletedWithPayment = statusStr === "completedWithPayment";
 
                   // Dynamic Status Badge Styling
                   let statusClasses = "bg-gray-100 text-gray-600";
@@ -103,7 +139,7 @@ export default function AdminMilestoneReviewModal({
                   } else if (isApproved) {
                     statusClasses =
                       "bg-indigo-50 text-indigo-700 border border-indigo-200";
-                  } else if (isCompleted) {
+                  } else if (isCompleted || isCompletedWithPayment) {
                     statusClasses =
                       "bg-[#16A34A]/10 text-[#16A34A] border border-[#16A34A]/20";
                   }
@@ -138,7 +174,12 @@ export default function AdminMilestoneReviewModal({
                       <td className="px-6 py-4 text-right whitespace-nowrap">
                         {isApproved ? (
                           <button
-                            onClick={() => handleReleaseFunds(milestone._id)}
+                            onClick={() =>
+                              handleReleaseFunds(
+                                milestone._id,
+                                milestone.escrowMilestoneId,
+                              )
+                            }
                             className="px-3 py-1.5 rounded-md font-medium text-[11px] bg-[#16A34A] hover:bg-green-700 text-white transition-colors cursor-pointer shadow-sm inline-flex items-center gap-1.5"
                             title="Release Escrow Funds"
                           >
@@ -153,6 +194,11 @@ export default function AdminMilestoneReviewModal({
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
                             <Hourglass size={12} />
                             Awaiting Client Review
+                          </span>
+                        ) : isCompletedWithPayment ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2.5 py-1 rounded-md border border-[#16A34A]/20">
+                            <CheckCircle2 size={12} />
+                             Completed with payment
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
