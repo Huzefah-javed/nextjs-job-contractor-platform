@@ -2,19 +2,12 @@ import React from "react";
 import EscrowSummaryStats from "./components/EscrowSummaryStats";
 import EscrowProjectCard from "./components/escrowProjectCard";
 import { getPendingEscrowProjectsAction } from "@/serverActions/adminEscrowPendings";
-
-const SUMMARY_STATS = [
-  { label: "Pending Release Requests", value: "6" },
-  { label: "Total Funds in Escrow", value: "$182,600" },
-  { label: "Released This Week", value: "$24,900" },
-  { label: "Platform Fees Collected", value: "$26,480" },
-];
+import { getEscrowSummaryStats } from "@/serverActions/getEscrowStats";
 
 
 export default async function EscrowActivityPage() {
-  const data = await getPendingEscrowProjectsAction();
+  const [data, escrowStats] = await Promise.all([getPendingEscrowProjectsAction(), getEscrowSummaryStats()]);
   console.log(data);
-  
 
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] px-6 sm:px-10 py-8">
@@ -34,10 +27,8 @@ export default async function EscrowActivityPage() {
           </p>
         </header>
 
-        {/* Top Summary Stats Component */}
-        <EscrowSummaryStats stats={SUMMARY_STATS} />
+        <EscrowSummaryStats stats={escrowStats} />
 
-        {/* Bottom Project Cards Rendered via .map() */}
         <section className="space-y-5">
           {data?.data?.map((project) => (
             <EscrowProjectCard

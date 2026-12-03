@@ -2,12 +2,23 @@
 
 import LoadingSpinner from "@/app/loading";
 import { postProjectAction } from "@/serverActions/postProjectAction";
-import React, { useState, useActionState } from "react";
+import React, { useState, useActionState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 export default function PostProjectForm() {
   const [imageFiles, setImageFiles] = useState([]);
   const [documentFilename, setDocumentFilename] = useState(null);
   const [state, formAction, isPending] = useActionState(postProjectAction, {});
+
+  useEffect(() => {
+    if (state?.success) {
+      toast.success(state.message || "Project posted successfully.");
+    } else if (state?.error) {
+      toast.error(state.error || "Internal server error");
+    } else if (state?.message && !state?.success) {
+      toast.error(state.message);
+    }
+  }, [state]);
 
   const handleImageUpload = (e) => {
     const files = Object.entries(e.target.files).map((arr) => arr[1]);
@@ -36,8 +47,6 @@ export default function PostProjectForm() {
 
     await formAction(payload);
   };
-
-  if (state) console.log(state);
 
   return (
     <div className="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100 font-sans">

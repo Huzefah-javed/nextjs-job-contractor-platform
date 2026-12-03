@@ -1,35 +1,13 @@
 "use client";
 
-import { chatRoomCreationAction } from "@/serverActions/chatRoomAction";
-import React, { useState } from "react";
+import React from "react";
+import { toast } from "react-toastify";
 
-export default function ProposalDetailModal({
-  proposal,
-  isOpen,
-  onClose,
-  statusUpdated,
-}) {
-  const [rejectionReason, setRejectionReason] = useState("");
-  const [showRejectInput, setShowRejectInput] = useState(false);
-
+export default function ProposalDetailModal({ proposal, isOpen, onClose }) {
   if (!isOpen || !proposal) return null;
 
   const isApproved = proposal.status?.toLowerCase() === "approved";
   const isRejected = proposal.status?.toLowerCase() === "rejected";
-
-  const handleStatusChange = async (newStatus) => {
-    await statusUpdated({ ...proposal, rejectionReason }, newStatus);
-    onClose();
-  };
-
-  const handleChat = async () => {
-    const obj = {
-      jobId: proposal.jobId,
-      contractorId: proposal.contractorId,
-    };
-
-    await chatRoomCreationAction(obj);
-  };
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto font-sans">
@@ -117,17 +95,6 @@ export default function ProposalDetailModal({
             </div>
           </div>
 
-          {proposal.rejectionReason && (
-            <div className="p-4 bg-rose-50/50 border border-rose-200 rounded-xl space-y-1">
-              <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">
-                Rejection Note
-              </span>
-              <p className="text-xs text-rose-700 leading-relaxed">
-                {proposal.rejectionReason}
-              </p>
-            </div>
-          )}
-
           {proposal.attachments && proposal.attachments.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -196,7 +163,6 @@ export default function ProposalDetailModal({
               </div>
             </div>
           )}
-
         </div>
 
         {/* Modal Action Footer */}

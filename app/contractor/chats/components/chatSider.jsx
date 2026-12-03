@@ -1,7 +1,9 @@
 "use client";
 
+import LoadingSpinner from "@/app/loading";
 import { readMsgAction } from "@/serverActions/clientSideChatActions";
-import React from "react";
+import React, { useState } from "react";
+import { toast } from "react-toastify";
 
 export default function ChatSidebar({
   conversations,
@@ -9,10 +11,11 @@ export default function ChatSidebar({
   setActive,
   setConversations,
 }) {
+
   const handleClick = async (item) => {
     setActive(item);
     const response = await readMsgAction(item.chatId, item.contractorId);
-    if (response) {
+    if (response.success) {
       setConversations((prev) =>
         prev.map((chat) =>
           chat.chatId === item.chatId ? { ...chat, unreadMsgCount: 0 } : chat,
@@ -22,7 +25,7 @@ export default function ChatSidebar({
   };
 
   return (
-    <div className=" border border-slate-200/80 rounded-[2rem] bg-white p-5 shadow-sm flex flex-col gap-4">
+    <div className=" border border-slate-200/80 rounded-[2rem] bg-white p-5 shadow-sm flex flex-col gap-4 relative">
       <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase px-1">
         Active Escrow Milestones
       </h2>
