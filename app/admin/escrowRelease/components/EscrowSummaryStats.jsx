@@ -19,7 +19,7 @@ export default function EscrowSummaryStats({ stats }) {
             : stat === 2
               ? "$" + stats.totalFundsInEscrow
               : stat === 3
-                ? "$" + stats.platformFeesCollected
+                ? stats.platformFeesCollected
                 : "";
 
         return (

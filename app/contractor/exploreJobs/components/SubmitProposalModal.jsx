@@ -2,8 +2,7 @@
 
 import LoadingSpinner from "@/app/loading";
 import { submitProposalAction } from "@/serverActions/proposalAction";
-import React, { useActionState, useState, useEffect } from "react";
-import { toast } from "react-toastify";
+import React, { useActionState, useState } from "react";
 
 export default function SubmitProposalModal({ job, isOpen, onClose }) {
   const [attachments, setAttachments] = useState([]);
@@ -11,18 +10,6 @@ export default function SubmitProposalModal({ job, isOpen, onClose }) {
     submitProposalAction,
     {},
   );
-
-  useEffect(() => {
-    if (state?.success) {
-      toast.success(state?.message || "Proposal submitted successfully!");
-    } else if (state?.error || state?.success === false) {
-      toast.error(
-        state?.error ||
-          state?.message ||
-          "An error occurred while submitting your proposal.",
-      );
-    }
-  }, [state]);
 
   const handleAddAttachment = (e) => {
     const files = Object.entries(e.target.files).map((arr) => arr[1]);
@@ -41,13 +28,7 @@ export default function SubmitProposalModal({ job, isOpen, onClose }) {
       proposedBudget: formData.get("proposedBudget"),
       attachments,
     };
-    try {
-      await formActon(form);
-    } catch (error) {
-      toast.error(
-        error?.message || "An error occurred while submitting your proposal.",
-      );
-    }
+    await formActon(form);
   };
 
   return (

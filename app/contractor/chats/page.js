@@ -6,14 +6,11 @@ import ChatSidebar from "./components/chatSider";
 import { gettingChatsForContractors } from "@/serverActions/contractorSideChatActions";
 import socket from "@/config/socket.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
-import { toast } from "react-toastify";
-import LoadingSpinner from "@/app/loading";
 
 export default function MessagesPage() {
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState({});
   const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   const convoRef = useRef(conversations);
   useEffect(() => {
@@ -22,21 +19,12 @@ export default function MessagesPage() {
 
   useEffect(() => {
     async function joinRooms() {
-      try {
-        setLoading(true);
-        const res = await authAndGetUser();
-        if (!res.success) {
-          toast.error(res.message || "Failed to authenticate user.");
-          return;
-        }
-        socket.emit("joinAllRooms", { userId: res.id });
-      } catch (error) {
-        toast.error(error?.message || "Failed to join chat rooms.");
-      } finally {
-        setLoading(false);
-      }
+      const res = await authAndGetUser();
+      if (!res.success) return;
+      socket.emit("joinAllRooms", { userId: res.id });
     }
     socket.on("connect", () => {
+      console.log(`Connected to server with ID: ${socket.id}`);
       joinRooms();
     });
 
@@ -50,46 +38,34 @@ export default function MessagesPage() {
 
   useEffect(() => {
     socket.on("receiveMsg", async (data) => {
-      try {
-        setLoading(true);
-        const res = await authAndGetUser();
-        if (!res.success) {
-          toast.error(res.message || "Failed to authenticate user.");
-          return;
-        }
+      const res = await authAndGetUser();
+      if (!res.success) return;
 
-        if (data.senderId === res.id) {
-          setMessages((prev) =>
-            prev.map((chat) => {
-              if (chat.isSending && chat.isSending === true) {
-                return { ...chat, isSending: false };
-              } else {
-                return chat;
-              }
-            }),
-          );
+      if (data.senderId === res.id) {
+        setMessages((prev) =>
+          prev.map((chat) => {
+            if (chat.isSending && chat.isSending === true) {
+              return { ...chat, isSending: false };
+            } else {
+              return chat;
+            }
+          }),
+        );
+      } else {
+        let convo = conversations.filter(
+          (item) => item.roomId === data.roomId,
+        )[0];
+
+        convo.lastMessage = data.message;
+        const fil = conversations.filter((item) => item.roomId !== data.roomId);
+
+        setConversations([convo, ...fil]);
+
+        if (Object.keys(active).length > 0 && active.roomId === data.roomId) {
+          setMessages((prev) => [...prev, data]);
         } else {
-          let convo = conversations.filter(
-            (item) => item.roomId === data.roomId,
-          )[0];
-
-          convo.lastMessage = data.message;
-          const fil = conversations.filter(
-            (item) => item.roomId !== data.roomId,
-          );
-
-          setConversations([convo, ...fil]);
-
-          if (Object.keys(active).length > 0 && active.roomId === data.roomId) {
-            setMessages((prev) => [...prev, data]);
-          } else {
-            convo.unreadMsgCount = convo.unreadMsgCount + 1;
-          }
+          convo.unreadMsgCount = convo.unreadMsgCount + 1;
         }
-      } catch (error) {
-        toast.error(error?.message || "Error handling received message.");
-      } finally {
-        setLoading(false);
       }
     });
     return () => socket.off("receiveMsg");
@@ -148,7 +124,10 @@ export default function MessagesPage() {
 
   useEffect(() => {
     socket.on("offerAction", ({ chatId, msgId, action }) => {
+      console.log("offer: ", { chatId, msgId, action });
+      console.log(chatId === active.chatId, chatId, active.chatId);
       if (chatId === active.chatId) {
+        console.log("inside the condition");
         setMessages((prev) =>
           prev.map((msg) =>
             msg._id === msgId ? { ...msg, offerStatus: action } : msg,
@@ -160,38 +139,27 @@ export default function MessagesPage() {
 
   useEffect(() => {
     async function fetchData() {
-      try {
-        setLoading(true);
-        const result = await gettingChatsForContractors();
-        if (result.success) {
-          const roomIds = result.response.map((convo) => convo.roomId);
+      const result = await gettingChatsForContractors();
+      if (result.success) {
+        const roomIds = result.response.map((convo) => convo.roomId);
 
-          socket.emit("OnlineNotifyToAll", roomIds);
-          const convos = result.response.map((convo) => {
-            return {
-              chatId: convo._id,
-              roomId: convo.roomId,
-              jobId: convo.jobId,
-              proposalId: convo.proposalId,
-              contractorId: convo.contractorId,
-              clientName: convo.client.name,
-              clientId: convo.client.id,
-              lastMessage: convo.lastMessage || "start conversation",
-              unreadMsgCount: convo?.unreadMsgCount || 0,
-              status: "offline",
-            };
-          });
+        socket.emit("OnlineNotifyToAll", roomIds);
+        const convos = result.response.map((convo) => {
+          return {
+            chatId: convo._id,
+            roomId: convo.roomId,
+            jobId: convo.jobId,
+            proposalId: convo.proposalId,
+            contractorId: convo.contractorId,
+            clientName: convo.client.name,
+            clientId: convo.client.id,
+            lastMessage: convo.lastMessage || "start conversation",
+            unreadMsgCount: convo?.unreadMsgCount || 0,
+            status: "offline",
+          };
+        });
 
-          setConversations(convos);
-          toast.success(result.message || "Conversations loaded successfully.");
-        } else {
-          toast.error(result.message || "Failed to load conversations.");
-        }
-      } catch (error) {
-        console.error("Error fetching conversations:", error);
-        toast.error(error?.message || "Error loading conversations.");
-      } finally {
-        setLoading(false);
+        setConversations(convos);
       }
     }
     fetchData();
@@ -199,7 +167,6 @@ export default function MessagesPage() {
 
   return (
     <div className="w-full mx-auto p-6 md:p-5 font-sans space-y-6 bg-slate-50/30 h-[80%]">
-      {loading && <LoadingSpinner />}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
@@ -225,17 +192,12 @@ export default function MessagesPage() {
           setActive={setActive}
           setConversations={setConversations}
         />
-        {!active.chatId ? (
-          <div className="flex-2 text-slate-400 border flex justify-center items-center border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex-col relative">
-            Open chat to message
-          </div>
-        ) : (
-          <ChatWindow
-            active={active}
-            setMessages={setMessages}
-            messages={messages}
-          />
-        )}
+
+        <ChatWindow
+          active={active}
+          setMessages={setMessages}
+          messages={messages}
+        />
       </div>
     </div>
   );

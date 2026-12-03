@@ -1,7 +1,6 @@
 "use client";
 
 import SetupMilestoneModal from "@/app/components/milestoneSetup";
-import LoadingSpinner from "@/app/loading";
 import socket from "@/config/socket.config";
 import { transactionCreationAction } from "@/serverActions/adminTransactionCreation";
 import { readMsgAction } from "@/serverActions/clientSideChatActions";
@@ -13,7 +12,6 @@ import {
 } from "@/serverActions/messagesAction";
 import { Check, Loader2, PlusCircle, Send } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 
 export default function ChatWindow({ active, setMessages, messages }) {
   const [inputText, setInputText] = useState("");
@@ -22,24 +20,15 @@ export default function ChatWindow({ active, setMessages, messages }) {
   const [processingId, setProcessingId] = useState(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     async function fetchMsgs() {
       try {
-        setLoading(true);
         setPage(1);
         const res = await MessageLoadAction(active.chatId, 1);
-        if (res.success) {
-          setMessages(res.response);
-          toast.success(res.message || "Messages loaded.");
-        } else {
-          toast.error(res.message || "Failed to load messages.");
-        }
+        if (res.success) setMessages(res.response);
       } catch (e) {
-        toast.error(e?.message || "Error loading messages.");
-      } finally {
-        setLoading(false);
+        console.log("error: ", e.message);
       }
     }
     fetchMsgs();
@@ -51,18 +40,12 @@ export default function ChatWindow({ active, setMessages, messages }) {
       setIsLoadingMore(true);
       setPage((prev) => prev + 1);
       const res = await MessageLoadAction(active.chatId, page + 1);
-      if (res.success) {
+      if (res.success)
         if (res.response?.length !== 0) {
           setMessages((prev) => [...res.response, ...prev]);
-          toast.success(res.message || "Loaded more messages.");
-        } else {
-          toast.error("No more messages left.");
         }
-      } else {
-        toast.error(res.message || "Failed to load more messages.");
-      }
     } catch (e) {
-      toast.error(e?.message || "Error loading more messages.");
+      console.log("error: ", e.message);
     } finally {
       setIsLoadingMore(false);
     }
@@ -92,29 +75,20 @@ export default function ChatWindow({ active, setMessages, messages }) {
   };
 
   const handleDeclineOffer = async (msgId, senderId) => {
-    try {
-      setLoading(true);
-      const response = await MessageOfferDeclineAction(msgId, senderId);
-      if (response.success) {
-        socket.emit("offerAction", {
-          chatId: active.chatId,
-          msgId,
-          action: "decline",
-        });
-        toast.success(response.message || "Offer declined.");
-      } else {
-        toast.error(response.message || "failed to decline");
-      }
-    } catch (error) {
-      toast.error(error?.message || "Failed to decline offer.");
-    } finally {
-      setLoading(false);
+    const response = await MessageOfferDeclineAction(msgId, senderId);
+    if (response.success) {
+      socket.emit("offerAction", {
+        chatId: active.chatId,
+        msgId,
+        action: "decline",
+      });
+    } else {
+      console.log(response.message || "failed to decline");
     }
   };
 
   const handleAcceptOffer = async (milestones, msgId, senderId) => {
     try {
-      setLoading(true);
       setProcessingId(msgId);
       const [response, response2] = await Promise.all([
         MessageOfferAcceptAction(msgId, senderId, active.jobId),
@@ -133,31 +107,19 @@ export default function ChatWindow({ active, setMessages, messages }) {
         action: "accepted",
       });
       setProcessingId(null);
-      if (response?.success && response2?.success) {
-        toast.success(
-          response?.message ||
-            response2?.message ||
-            "Offer accepted and transaction created.",
-        );
-      } else if (response?.success === false || response2?.success === false) {
-        toast.error(
-          response?.message ||
-            response2?.message ||
-            "Failed while accepting offer or creating transaction.",
-        );
-      } else {
-        toast.success("Offer accepted.");
-      }
     } catch (error) {
-      toast.error(error?.message || "Error accepting offer.");
-    } finally {
-      setLoading(false);
+      console.log(error);
     }
   };
 
+  if (!active.chatId)
+    return (
+      <div className="flex-2 text-slate-400 border flex justify-center items-center border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex-col">
+        Open chat to message
+      </div>
+    );
   return (
-    <div className="flex-2 border border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex flex-col justify-between relative">
-      {loading && <LoadingSpinner />}
+    <div className="flex-2 border border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex flex-col justify-between ">
       <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
         <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex justify-center items-center">
           {active?.userName?.slice(0, 1)}

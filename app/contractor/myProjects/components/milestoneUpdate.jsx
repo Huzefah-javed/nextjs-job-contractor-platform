@@ -5,7 +5,6 @@ import { CheckCircle2, Clock, X, AlertCircle } from "lucide-react";
 import { submitMilestoneAction } from "@/serverActions/submitMilestoneAction";
 import LoadingSpinner from "@/app/loading";
 import { escrowMilestone } from "@/helpers/escrowApisFunc";
-import { toast } from "react-toastify";
 
 export default function MilestoneUpdateModal({
   milestones,
@@ -20,7 +19,6 @@ export default function MilestoneUpdateModal({
   async function handleProjectSubmit(milestoneId, escrowMilestoneId) {
     if (!escrowId) {
       console.error("escrow ID is not available.");
-      toast.error("Escrow ID is not available.");
       return;
     }
 
@@ -34,18 +32,13 @@ export default function MilestoneUpdateModal({
         contractorEmail,
       );
       if (response.success) {
-        toast.success(response.message || "Milestone submitted successfully.");
+        console.log("Success:", response.message);
         if (onUpdateStatus) onUpdateStatus();
       } else {
         console.error("Error:", response.message);
-        toast.error(response.message || "Failed to submit milestone.");
       }
     } catch (error) {
       console.error("Unexpected error submitting milestone:", error);
-      toast.error(
-        error?.message ||
-          "Unexpected error occurred while submitting milestone.",
-      );
     } finally {
       setLoading(false);
       onClose();

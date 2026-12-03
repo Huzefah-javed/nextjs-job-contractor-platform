@@ -13,33 +13,26 @@ import {
 } from "lucide-react";
 import { projectEscrowDetails } from "@/serverActions/projectEscrowDetails";
 import { verifyCustomerEscrowStatus } from "@/serverActions/adminTransactionCreation";
-import { toast } from "react-toastify";
-import LoadingSpinner from "../loading";
 
 export default function EscrowStatusModal({ projectId, onClose }) {
   const [escrowData, setEscrowData] = useState({});
   const [checkingStatus, setCheckingStatus] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   const fetchEscrowDetails = useCallback(async () => {
     if (!projectId) return;
     try {
-      setLoading(true);
       setCheckingStatus(true);
       const result = await projectEscrowDetails(projectId);
+      console.log("result ", result);
       if (result.success) {
         setEscrowData(result.data);
-        toast.success(result.message || "Escrow details loaded.");
       } else {
         alert("Error fetching escrow details");
-        toast.error(result.message || "Error fetching escrow details.");
       }
     } catch (error) {
       console.error("Error fetching escrow status:", error);
-      toast.error(error?.message || "Error fetching escrow status.");
     } finally {
       setCheckingStatus(false);
-      setLoading(false);
     }
   }, [projectId]);
 
@@ -48,34 +41,23 @@ export default function EscrowStatusModal({ projectId, onClose }) {
   }, [fetchEscrowDetails]);
 
   const handleCheckEscrowStatus = async () => {
-    try {
-      setLoading(true);
-      const userRole = escrowData.clientNextUrl ? "buyer" : "seller";
-      const res = await verifyCustomerEscrowStatus(
-        escrowData.transactionId,
-        userRole,
-      );
-      if (res.success && res.isChange) {
-        if (userRole === "buyer") {
-          setEscrowData((prev) => ({ ...prev, clientEscrowVerified: true }));
-        }
-        if (userRole === "seller") {
-          setEscrowData((prev) => ({
-            ...prev,
-            contractorEscrowVerified: true,
-          }));
-        }
-        toast.success(res.message || "Escrow verification status updated.");
-      } else if (res.success && !res.isChange) {
-        toast.info(res.message || "You are not verified on escrow till now.");
-      } else {
-        toast.error(res.message || "Failed to verify escrow status.");
+    const userRole = escrowData.clientNextUrl ? "buyer" : "seller";
+    const res = await verifyCustomerEscrowStatus(
+      escrowData.transactionId,
+      userRole,
+    );
+    if (res.success && res.isChange) {
+      if (userRole === "buyer") {
+        setEscrowData((prev) => ({ ...prev, clientEscrowVerified: true }));
       }
-    } catch (error) {
-      console.error("Error checking escrow status:", error);
-      toast.error(error?.message || "Error checking escrow status.");
-    } finally {
-      setLoading(false);
+      if (userRole === "seller") {
+        setEscrowData((prev) => ({ ...prev, contractorEscrowVerified: true }));
+      }
+      console.log("change done");
+    } else if (res.success && !res.isChange) {
+      console.log("you are not verified on escrow till now");
+    } else {
+      console.log(res.message);
     }
   };
 
@@ -146,7 +128,6 @@ export default function EscrowStatusModal({ projectId, onClose }) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       {/* Modal Container: Enforces 90vw width and 90vh max height */}
       <div className="bg-white border border-gray-200 rounded-[24px] shadow-2xl w-[90vw]  max-h-[90vh] relative flex flex-col overflow-hidden">
-        {loading && <LoadingSpinner />}
         {/* Header (Pinned) */}
         <div className="shrink-0 flex items-center justify-between px-8 py-6 border-b border-gray-100 bg-white">
           <div>

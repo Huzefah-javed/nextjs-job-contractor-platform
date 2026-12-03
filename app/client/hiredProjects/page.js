@@ -7,7 +7,6 @@ import {
   reviewMilestonesAction,
 } from "@/serverActions/hired-projects-actions";
 import ProjectCard from "./components/ProjectCards";
-import { toast } from "react-toastify";
 
 const FILTER_TABS = [
   { id: "active", label: "Active Projects" },
@@ -22,44 +21,27 @@ export default function HiredProjectsPage() {
 
   useEffect(() => {
     startTransition(async () => {
-      try {
-        setError(null);
-        const res = await getHiredProjects(activeTab);
-        if (res.success) {
-          setEscrows(res.projects);
-          toast.success(res.message || "Hired projects loaded.");
-        } else {
-          setError(res.error);
-          toast.error(res.error || res.message || "Failed to load projects.");
-        }
-      } catch (err) {
-        console.error("Failed to fetch hired projects:", err);
-        setError(err?.message || "Failed to load projects.");
-        toast.error(err?.message || "Failed to load projects.");
+      setError(null);
+      const res = await getHiredProjects(activeTab);
+      if (res.success) {
+        setEscrows(res.projects);
+      } else {
+        setError(res.error);
       }
     });
   }, [activeTab]);
 
   const handleReview = async ({ projectId, action }) => {
     startTransition(async () => {
-      try {
-        const res = await reviewMilestonesAction({
-          projectId,
-          action,
-        });
-        if (res.success) {
-          const updated = await getHiredProjects(activeTab);
-          if (updated.success) {
-            setEscrows(updated.projects);
-          }
-          toast.success(res.message || "Milestone review updated.");
-        } else {
-          toast.error(
-            res.error || res.message || "Failed to review milestone.",
-          );
-        }
-      } catch (err) {
-        toast.error(err?.message || "Failed to review milestone.");
+      const res = await reviewMilestonesAction({
+        projectId,
+        action,
+      });
+      if (res.success) {
+        const updated = await getHiredProjects(activeTab);
+        if (updated.success) setEscrows(updated.projects);
+      } else {
+        alert(`Failed: ${res.error}`);
       }
     });
   };
