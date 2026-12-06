@@ -13,11 +13,6 @@ export default function MessagesPage() {
   const [active, setActive] = useState({});
   const [messages, setMessages] = useState([]);
 
-  const convoRef = useRef(conversations);
-  useEffect(() => {
-    convoRef.current = conversations;
-  }, [conversations]);
-
   const params = useSearchParams();
   const chaIdQuery = params.get("chatId");
 
@@ -36,8 +31,6 @@ export default function MessagesPage() {
     });
     if (socket.connected) joinRooms();
     return () => {
-      const roomIds = convoRef.current.map((convo) => convo.roomId);
-      socket.emit("OfflineNotifyToAll", roomIds);
       socket.off("connect");
     };
   }, []);

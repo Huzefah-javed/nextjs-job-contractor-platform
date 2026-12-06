@@ -12,32 +12,9 @@ export default function MessagesPage() {
   const [active, setActive] = useState({});
   const [messages, setMessages] = useState([]);
 
-  const convoRef = useRef(conversations);
-  useEffect(() => {
-    convoRef.current = conversations;
-  }, [conversations]);
 
   useEffect(() => {
-    async function joinRooms() {
-      const res = await authAndGetUser();
-      if (!res.success) return;
-      socket.emit("joinAllRooms", { userId: res.id });
-    }
-    socket.on("connect", () => {
-      console.log(`Connected to server with ID: ${socket.id}`);
-      joinRooms();
-    });
-
-    if (socket.connected) joinRooms();
-    return () => {
-      const roomIds = convoRef.current.map((convo) => convo.roomId);
-      socket.emit("OfflineNotifyToAll", roomIds);
-      socket.off("connect");
-    };
-  }, []);
-
-  useEffect(() => {
-    socket.on("receiveMsg", async (data) => {
+    const handleReceive = async (data) => {
       const res = await authAndGetUser();
       if (!res.success) return;
 
@@ -67,8 +44,9 @@ export default function MessagesPage() {
           convo.unreadMsgCount = convo.unreadMsgCount + 1;
         }
       }
-    });
-    return () => socket.off("receiveMsg");
+    }
+    socket.on("receiveMsg", handleReceive)
+    return () => socket.off("receiveMsg", handleReceive);
   }, [active, conversations]);
 
   useEffect(() => {
@@ -124,10 +102,8 @@ export default function MessagesPage() {
 
   useEffect(() => {
     socket.on("offerAction", ({ chatId, msgId, action }) => {
-      console.log("offer: ", { chatId, msgId, action });
       console.log(chatId === active.chatId, chatId, active.chatId);
       if (chatId === active.chatId) {
-        console.log("inside the condition");
         setMessages((prev) =>
           prev.map((msg) =>
             msg._id === msgId ? { ...msg, offerStatus: action } : msg,
