@@ -6,6 +6,7 @@ import { Info } from "lucide-react";
 import MilestoneUpdateModal from "./components/milestoneUpdate";
 import { getHiredProjects } from "@/serverActions/hired-projects-actions";
 import EscrowStatusModal from "@/app/components/escrowModal";
+import { toast } from "react-toastify";
 
 export default function MyProjectsPage() {
   const [escrows, setEscrows] = useState([]);
@@ -37,9 +38,15 @@ export default function MyProjectsPage() {
         const res = await getHiredProjects(currentFilter);
         if (res.success) {
           setEscrows(res.projects || []);
+          toast.success(res.message || "Projects loaded successfully.");
+        } else {
+          toast.error(res.message || "Failed to load projects.");
         }
       } catch (error) {
         console.error("Error loading projects:", error);
+        toast.error(
+          error?.message || "Something went wrong while loading projects.",
+        );
       } finally {
         setIsLoading(false);
       }

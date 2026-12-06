@@ -11,7 +11,6 @@ export default function ClientMilestoneReviewModal({
   onClose,
   clientEmail,
   transactionId,
-  onUpdateStatus,
 }) {
   const [loading, setLoading] = useState(false);
 
@@ -31,13 +30,12 @@ export default function ClientMilestoneReviewModal({
         escrowMilestoneId,
       );
       if (res.success) {
-        console.log(res.message);
-        if (onUpdateStatus) onUpdateStatus();
+        toast.success(res.message || "Milestone status updated.");
       } else {
-        console.error(res.message);
+        toast.error(res.message || "Failed to update milestone status.");
       }
     } catch (error) {
-      console.error("Error updating milestone status:", error);
+      toast.error(error?.message || "Error updating milestone status.");
     } finally {
       setLoading(false);
       onClose();

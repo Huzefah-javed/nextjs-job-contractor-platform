@@ -3,18 +3,26 @@ import EscrowSummaryStats from "./components/EscrowSummaryStats";
 import EscrowProjectCard from "./components/escrowProjectCard";
 import { getPendingEscrowProjectsAction } from "@/serverActions/adminEscrowPendings";
 import { getEscrowSummaryStats } from "@/serverActions/getEscrowStats";
+<<<<<<< HEAD
 
 const SUMMARY_STATS = [
   { label: "Pending Release Requests", value: "6" },
   { label: "Total Funds in Escrow", value: "$182,600" },
   { label: "Platform Fees Collected", value: "$26,480" },
 ];
+=======
+>>>>>>> 10f639f (Build basic rag)
 
 export default async function EscrowActivityPage() {
+<<<<<<< HEAD
   const [data, stats] = await Promise.all([
     getPendingEscrowProjectsAction(),
     getEscrowSummaryStats(),
   ]);
+=======
+  const [data, escrowStats] = await Promise.all([getPendingEscrowProjectsAction(), getEscrowSummaryStats()]);
+  console.log(data);
+>>>>>>> 10f639f (Build basic rag)
 
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] px-6 sm:px-10 py-8">
@@ -34,10 +42,13 @@ export default async function EscrowActivityPage() {
           </p>
         </header>
 
+<<<<<<< HEAD
         {/* Top Summary Stats Component */}
         <EscrowSummaryStats stats={stats} />
+=======
+        <EscrowSummaryStats stats={escrowStats} />
+>>>>>>> 10f639f (Build basic rag)
 
-        {/* Bottom Project Cards Rendered via .map() */}
         <section className="space-y-5">
           {data?.data?.map((project) => (
             <EscrowProjectCard

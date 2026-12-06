@@ -6,14 +6,18 @@ import ChatSidebar from "./components/chatSider";
 import { gettingChatsForContractors } from "@/serverActions/contractorSideChatActions";
 import socket from "@/config/socket.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
+import { toast } from "react-toastify";
+import LoadingSpinner from "@/app/loading";
 
 export default function MessagesPage() {
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState({});
   const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(false);
 
 
   useEffect(() => {
+<<<<<<< HEAD
     const handleReceive = async (data) => {
       const res = await authAndGetUser();
       if (!res.success) return;
@@ -42,7 +46,77 @@ export default function MessagesPage() {
           setMessages((prev) => [...prev, data]);
         } else {
           convo.unreadMsgCount = convo.unreadMsgCount + 1;
+=======
+    async function joinRooms() {
+      try {
+        setLoading(true);
+        const res = await authAndGetUser();
+        if (!res.success) {
+          toast.error(res.message || "Failed to authenticate user.");
+          return;
         }
+        socket.emit("joinAllRooms", { userId: res.id });
+      } catch (error) {
+        toast.error(error?.message || "Failed to join chat rooms.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    socket.on("connect", () => {
+      joinRooms();
+    });
+
+    if (socket.connected) joinRooms();
+    return () => {
+      const roomIds = convoRef.current.map((convo) => convo.roomId);
+      socket.emit("OfflineNotifyToAll", roomIds);
+      socket.off("connect");
+    };
+  }, []);
+
+  useEffect(() => {
+    socket.on("receiveMsg", async (data) => {
+      try {
+        setLoading(true);
+        const res = await authAndGetUser();
+        if (!res.success) {
+          toast.error(res.message || "Failed to authenticate user.");
+          return;
+>>>>>>> 10f639f (Build basic rag)
+        }
+
+        if (data.senderId === res.id) {
+          setMessages((prev) =>
+            prev.map((chat) => {
+              if (chat.isSending && chat.isSending === true) {
+                return { ...chat, isSending: false };
+              } else {
+                return chat;
+              }
+            }),
+          );
+        } else {
+          let convo = conversations.filter(
+            (item) => item.roomId === data.roomId,
+          )[0];
+
+          convo.lastMessage = data.message;
+          const fil = conversations.filter(
+            (item) => item.roomId !== data.roomId,
+          );
+
+          setConversations([convo, ...fil]);
+
+          if (Object.keys(active).length > 0 && active.roomId === data.roomId) {
+            setMessages((prev) => [...prev, data]);
+          } else {
+            convo.unreadMsgCount = convo.unreadMsgCount + 1;
+          }
+        }
+      } catch (error) {
+        toast.error(error?.message || "Error handling received message.");
+      } finally {
+        setLoading(false);
       }
     }
     socket.on("receiveMsg", handleReceive)
@@ -102,7 +176,10 @@ export default function MessagesPage() {
 
   useEffect(() => {
     socket.on("offerAction", ({ chatId, msgId, action }) => {
+<<<<<<< HEAD
       console.log(chatId === active.chatId, chatId, active.chatId);
+=======
+>>>>>>> 10f639f (Build basic rag)
       if (chatId === active.chatId) {
         setMessages((prev) =>
           prev.map((msg) =>
@@ -115,27 +192,38 @@ export default function MessagesPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const result = await gettingChatsForContractors();
-      if (result.success) {
-        const roomIds = result.response.map((convo) => convo.roomId);
+      try {
+        setLoading(true);
+        const result = await gettingChatsForContractors();
+        if (result.success) {
+          const roomIds = result.response.map((convo) => convo.roomId);
 
-        socket.emit("OnlineNotifyToAll", roomIds);
-        const convos = result.response.map((convo) => {
-          return {
-            chatId: convo._id,
-            roomId: convo.roomId,
-            jobId: convo.jobId,
-            proposalId: convo.proposalId,
-            contractorId: convo.contractorId,
-            clientName: convo.client.name,
-            clientId: convo.client.id,
-            lastMessage: convo.lastMessage || "start conversation",
-            unreadMsgCount: convo?.unreadMsgCount || 0,
-            status: "offline",
-          };
-        });
+          socket.emit("OnlineNotifyToAll", roomIds);
+          const convos = result.response.map((convo) => {
+            return {
+              chatId: convo._id,
+              roomId: convo.roomId,
+              jobId: convo.jobId,
+              proposalId: convo.proposalId,
+              contractorId: convo.contractorId,
+              clientName: convo.client.name,
+              clientId: convo.client.id,
+              lastMessage: convo.lastMessage || "start conversation",
+              unreadMsgCount: convo?.unreadMsgCount || 0,
+              status: "offline",
+            };
+          });
 
-        setConversations(convos);
+          setConversations(convos);
+          toast.success(result.message || "Conversations loaded successfully.");
+        } else {
+          toast.error(result.message || "Failed to load conversations.");
+        }
+      } catch (error) {
+        console.error("Error fetching conversations:", error);
+        toast.error(error?.message || "Error loading conversations.");
+      } finally {
+        setLoading(false);
       }
     }
     fetchData();
@@ -143,6 +231,7 @@ export default function MessagesPage() {
 
   return (
     <div className="w-full mx-auto p-6 md:p-5 font-sans space-y-6 bg-slate-50/30 h-[80%]">
+      {loading && <LoadingSpinner />}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
@@ -168,12 +257,17 @@ export default function MessagesPage() {
           setActive={setActive}
           setConversations={setConversations}
         />
-
-        <ChatWindow
-          active={active}
-          setMessages={setMessages}
-          messages={messages}
-        />
+        {!active.chatId ? (
+          <div className="flex-2 text-slate-400 border flex justify-center items-center border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex-col relative">
+            Open chat to message
+          </div>
+        ) : (
+          <ChatWindow
+            active={active}
+            setMessages={setMessages}
+            messages={messages}
+          />
+        )}
       </div>
     </div>
   );
