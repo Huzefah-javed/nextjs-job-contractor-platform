@@ -20,43 +20,7 @@ export default function MessagesPage() {
   const chaIdQuery = params.get("chatId");
 
   useEffect(() => {
-    async function joinRooms() {
-      try {
-        setLoading(true);
-        const res = await authAndGetUser();
-        if (!res?.success) {
-          toast.error(res?.message || "Failed to authenticate user.");
-          return;
-        }
-
-        socket.emit("joinAllRooms", { userId: res.id });
-      } catch (err) {
-        toast.error(err?.message || "Error joining chat rooms.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    const handleConnect = () => {
-      joinRooms();
-    };
-
-    socket.on("connect", handleConnect);
-    if (socket.connected) joinRooms();
-
-    return () => {
-<<<<<<< HEAD
-      socket.off("connect");
-=======
-      const roomIds = convoRef.current.map((convo) => convo.roomId);
-      socket.emit("OfflineNotifyToAll", roomIds);
-      socket.off("connect", handleConnect);
->>>>>>> 10f639f (Build basic rag)
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleReceiveMsg = async (data) => {
+    const handleReceive = async (data) => {
       try {
         const res = await authAndGetUser();
         if (!res?.success) {
@@ -103,8 +67,8 @@ export default function MessagesPage() {
       }
     };
 
-    socket.on("receiveMsg", handleReceiveMsg);
-    return () => socket.off("receiveMsg", handleReceiveMsg);
+    socket.on("receiveMsg", handleReceive);
+    return () => socket.off("receiveMsg", handleReceive);
   }, [active, conversations]);
 
   useEffect(() => {

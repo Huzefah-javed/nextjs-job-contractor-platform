@@ -15,9 +15,7 @@ export default function MessagesPage() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-
   useEffect(() => {
-<<<<<<< HEAD
     const handleReceive = async (data) => {
       const res = await authAndGetUser();
       if (!res.success) return;
@@ -46,85 +44,15 @@ export default function MessagesPage() {
           setMessages((prev) => [...prev, data]);
         } else {
           convo.unreadMsgCount = convo.unreadMsgCount + 1;
-=======
-    async function joinRooms() {
-      try {
-        setLoading(true);
-        const res = await authAndGetUser();
-        if (!res.success) {
-          toast.error(res.message || "Failed to authenticate user.");
-          return;
         }
-        socket.emit("joinAllRooms", { userId: res.id });
-      } catch (error) {
-        toast.error(error?.message || "Failed to join chat rooms.");
-      } finally {
-        setLoading(false);
       }
-    }
-    socket.on("connect", () => {
-      joinRooms();
-    });
-
-    if (socket.connected) joinRooms();
-    return () => {
-      const roomIds = convoRef.current.map((convo) => convo.roomId);
-      socket.emit("OfflineNotifyToAll", roomIds);
-      socket.off("connect");
     };
-  }, []);
-
-  useEffect(() => {
-    socket.on("receiveMsg", async (data) => {
-      try {
-        setLoading(true);
-        const res = await authAndGetUser();
-        if (!res.success) {
-          toast.error(res.message || "Failed to authenticate user.");
-          return;
->>>>>>> 10f639f (Build basic rag)
-        }
-
-        if (data.senderId === res.id) {
-          setMessages((prev) =>
-            prev.map((chat) => {
-              if (chat.isSending && chat.isSending === true) {
-                return { ...chat, isSending: false };
-              } else {
-                return chat;
-              }
-            }),
-          );
-        } else {
-          let convo = conversations.filter(
-            (item) => item.roomId === data.roomId,
-          )[0];
-
-          convo.lastMessage = data.message;
-          const fil = conversations.filter(
-            (item) => item.roomId !== data.roomId,
-          );
-
-          setConversations([convo, ...fil]);
-
-          if (Object.keys(active).length > 0 && active.roomId === data.roomId) {
-            setMessages((prev) => [...prev, data]);
-          } else {
-            convo.unreadMsgCount = convo.unreadMsgCount + 1;
-          }
-        }
-      } catch (error) {
-        toast.error(error?.message || "Error handling received message.");
-      } finally {
-        setLoading(false);
-      }
-    }
-    socket.on("receiveMsg", handleReceive)
+    socket.on("receiveMsg", handleReceive);
     return () => socket.off("receiveMsg", handleReceive);
   }, [active, conversations]);
 
   useEffect(() => {
-    socket.on("onlineUserDetected", (roomId) => {
+    const handleOnlineUserDetected = (roomId) => {
       const isThere = conversations.find(
         (convo) => convo.roomId === roomId && convo.status === "online",
       );
@@ -139,9 +67,8 @@ export default function MessagesPage() {
         );
       }
       socket.emit("onlineStatusSend", roomId);
-    });
-
-    socket.on("onlineStatusReceive", (roomId) => {
+    };
+    const handleStatusReceive = (roomId) => {
       const isThere = conversations.find(
         (convo) => convo.roomId === roomId && convo.status === "online",
       );
@@ -155,9 +82,8 @@ export default function MessagesPage() {
           ),
         );
       }
-    });
-
-    socket.on("offlineUserDetected", (roomId) => {
+    };
+    const handleOfflineUserDetected = (roomId) => {
       const isThere = conversations.find(
         (convo) => convo.roomId === roomId && convo.status === "offline",
       );
@@ -171,15 +97,21 @@ export default function MessagesPage() {
           ),
         );
       }
-    });
+    };
+    socket.on("onlineUserDetected", handleOnlineUserDetected);
+    socket.on("onlineStatusReceive", handleStatusReceive);
+    socket.on("offlineUserDetected", handleOfflineUserDetected);
+
+    return () => {
+      socket.off("onlineUserDetected", handleOnlineUserDetected);
+      socket.off("onlineStatusReceive", handleStatusReceive);
+      socket.off("offlineUserDetected", handleOfflineUserDetected);
+    };
   }, [active, active.roomId]);
 
   useEffect(() => {
-    socket.on("offerAction", ({ chatId, msgId, action }) => {
-<<<<<<< HEAD
+    const handleOffer = ({ chatId, msgId, action }) => {
       console.log(chatId === active.chatId, chatId, active.chatId);
-=======
->>>>>>> 10f639f (Build basic rag)
       if (chatId === active.chatId) {
         setMessages((prev) =>
           prev.map((msg) =>
@@ -187,7 +119,10 @@ export default function MessagesPage() {
           ),
         );
       }
-    });
+    };
+    socket.on("offerAction", handleOffer);
+
+    return () => socket.off("offerAction", handleOffer);
   }, [active]);
 
   useEffect(() => {

@@ -1,10 +1,16 @@
+"use client";
+
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import ContractorProfileCard from "../components/ContractorProfileBar";
 import ContractorSidebar from "../components/ContractorSidebar";
 import socket from "@/config/socket.config";
+import { toast } from "react-toastify";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function ClientLayout({ children }) {
-
+  const [msgCount, setMsgCount] = useState(0);
+  const pathname = usePathname();
 
   useEffect(() => {
     async function joinRooms() {
@@ -25,18 +31,26 @@ export default function ClientLayout({ children }) {
 
   useEffect(() => {
     const handleReceiveMsg = async () => {
-    not
-    }
-    socket.on("receiveMsg", handleReceiveMsg)
+      if (pathname !== "/contractor/chats") {
+        toast.info("New message in Chats");
+        setMsgCount((prev) => prev + 1);
+      }
+    };
+    socket.on("receiveMsg", handleReceiveMsg);
     return () => socket.off("receiveMsg", handleReceiveMsg);
   }, []);
 
+  useEffect(() => {
+    const handle = (roomId) => socket.emit("onlineStatusSend", roomId);
+    socket.on("onlineUserDetected", handle);
+    return () => socket.off("onlineUserDetected", handle);
+  }, [pathname]);
 
   return (
     <div className="min-h-full flex ">
-      <ContractorSidebar />
+      <ContractorSidebar setMsgCount={setMsgCount} msgCount={msgCount} />
       <div className="flex-[80%]">{children}</div>
-      <ContractorProfileCard />
+      {/* <ContractorProfileCard /> */}
     </div>
   );
 }

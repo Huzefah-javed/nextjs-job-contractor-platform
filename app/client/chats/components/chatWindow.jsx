@@ -14,6 +14,7 @@ import {
 import { Check, Loader2, PlusCircle, Send } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 
 export default function ChatWindow({ active, setMessages, messages }) {
   const [inputText, setInputText] = useState("");
@@ -30,6 +31,7 @@ export default function ChatWindow({ active, setMessages, messages }) {
         setLoading(true);
         setPage(1);
         const res = await MessageLoadAction(active.chatId, 1);
+        console.log(res);
         if (res.success) {
           setMessages(res.response);
           toast.success(res.message || "Messages loaded.");
@@ -55,7 +57,7 @@ export default function ChatWindow({ active, setMessages, messages }) {
         if (res.response?.length !== 0) {
           setMessages((prev) => [...res.response, ...prev]);
           toast.success(res.message || "Loaded more messages.");
-        }else{
+        } else {
           toast.error("No more messages.");
         }
       } else {
@@ -70,6 +72,11 @@ export default function ChatWindow({ active, setMessages, messages }) {
 
   const handleSend = async (e) => {
     e.preventDefault();
+    const res = await authAndGetUser();
+      if (!res.success) return { success: false, message: "Unauthorized access" };
+      if (res.profileStatus !== "approved")
+        return { success: false, message: "you are not approved by admin" };
+      
     if (!inputText.trim()) return;
     socket.emit("sendMsg", {
       roomId: active.roomId,

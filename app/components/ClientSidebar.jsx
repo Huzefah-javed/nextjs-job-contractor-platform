@@ -7,8 +7,7 @@ import { usePathname } from "next/navigation";
 import { logoutAction } from "@/serverActions/login";
 import { useRouter } from "next/navigation";
 
-
-export default function ClientSidebar() {
+export default function ClientSidebar({ setMsgCount, msgCount }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -38,12 +37,12 @@ export default function ClientSidebar() {
     },
   ];
 
-   const handleLogout = async () =>{
-     const response =  await logoutAction();
-      if(response.success){
-        router.push("/login")
-      }
+  const handleLogout = async () => {
+    const response = await logoutAction();
+    if (response.success) {
+      router.push("/login");
     }
+  };
 
   return (
     <aside className="flex-[25%] h-screen sticky top-0 bg-white border-r border-gray-100 flex flex-col justify-between px-6 py-8 font-sans overflow-y-auto">
@@ -60,13 +59,21 @@ export default function ClientSidebar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() =>
+                    item.label === "chats" ? setMsgCount(0) : null
+                  }
                   className={`text-sm font-semibold pl-2 transition-colors ${
                     isActive
                       ? "text-[#22C55E]"
                       : "text-gray-700 hover:text-gray-900"
                   }`}
                 >
-                  {item.label}
+                  {item.label}{" "}
+                  {item.label === "chats" && msgCount > 0 && (
+                    <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                      {msgCount > 99 ? "99+" : msgCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}

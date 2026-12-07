@@ -11,7 +11,6 @@ export default function ChatSidebar({
   setActive,
   setConversations,
 }) {
-
   const handleClick = async (item) => {
     setActive(item);
     const response = await readMsgAction(item.chatId, item.contractorId);
@@ -32,7 +31,7 @@ export default function ChatSidebar({
 
       <div className="space-y-2.5 overflow-y-auto max-h-[600px] pr-1">
         {conversations.map((item) => {
-          const isActive = item.ChatId === activeId;
+          const isActive = item.chatId === activeId;
           const unreadCount = Number(item?.unreadMsgCount) || 0;
 
           return (

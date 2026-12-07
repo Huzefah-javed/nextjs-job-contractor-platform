@@ -4,6 +4,7 @@ import { dbConnect } from "@/config/db.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import Message from "@/schemas/message.schema";
 import { ProjectPost } from "@/schemas/project.schema";
+import mongoose from "mongoose";
 
 export const MessageAction = async (
   chatId,
@@ -39,9 +40,17 @@ export const MessageLoadAction = async (chatId, pageNo = 1) => {
   const res = await authAndGetUser();
   if (!res.success) return { success: false };
   const skip = pageNo * 20 - 20;
+  console.log(skip);
   try {
     await dbConnect();
-    const response = await Message.find({ chatId }).limit(20).skip(skip);
+    const chatObjectId = new mongoose.Types.ObjectId(chatId);
+    const response = await Message.aggregate([
+      { $match: { chatId: chatObjectId } },
+      { $sort: { createdAt: -1, _id: -1 } },
+      { $skip: skip },
+      { $limit: 20 },
+      { $sort: { createdAt: 1, _id: 1 } },
+    ]);
     return { success: true, response: JSON.parse(JSON.stringify(response)) };
   } catch (error) {
     console.log(error);

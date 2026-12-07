@@ -93,9 +93,9 @@ export const readMsgAction = async (chatId, senderId) => {
       { chatId, senderId: { $ne: senderId } },
       { read: true },
     );
-    return true;
+    return { success: true };
   } catch (err) {
     console.log(err);
-    return false;
+    return { success: false };
   }
 };
