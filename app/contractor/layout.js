@@ -37,14 +37,21 @@ export default function ClientLayout({ children }) {
       }
     };
     socket.on("receiveMsg", handleReceiveMsg);
-    return () => socket.off("receiveMsg", handleReceiveMsg);
-  }, []);
+    return () => {
+      socket.off("receiveMsg", handleReceiveMsg);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const handle = (roomId) => socket.emit("onlineStatusSend", roomId);
     socket.on("onlineUserDetected", handle);
-    return () => socket.off("onlineUserDetected", handle);
-  }, [pathname]);
+    return () => {
+      console.log("we are unmount with logout");
+      // socket.emit("OfflineNotifyToAll");
+      socket.disconnect();
+      socket.off("onlineUserDetected", handle);
+    };
+  }, []);
 
   return (
     <div className="min-h-full flex ">

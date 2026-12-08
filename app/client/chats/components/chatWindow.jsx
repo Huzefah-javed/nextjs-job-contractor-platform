@@ -72,11 +72,6 @@ export default function ChatWindow({ active, setMessages, messages }) {
 
   const handleSend = async (e) => {
     e.preventDefault();
-    const res = await authAndGetUser();
-      if (!res.success) return { success: false, message: "Unauthorized access" };
-      if (res.profileStatus !== "approved")
-        return { success: false, message: "you are not approved by admin" };
-      
     if (!inputText.trim()) return;
     socket.emit("sendMsg", {
       roomId: active.roomId,

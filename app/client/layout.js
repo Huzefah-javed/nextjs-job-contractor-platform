@@ -41,7 +41,12 @@ export default function ClientLayout({ children }) {
   useEffect(() => {
     const handle = (roomId) => socket.emit("onlineStatusSend", roomId);
     socket.on("onlineUserDetected", handle);
-    return () => socket.off("onlineUserDetected", handle);
+    return () => {
+      console.log("we are unmount with logout");
+      // socket.emit("OfflineNotifyToAll");
+       socket.disconnect()
+      socket.off("onlineUserDetected", handle);
+    };
   }, []);
 
   return (

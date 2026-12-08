@@ -84,6 +84,7 @@ export default function MessagesPage() {
       }
     };
     const handleOfflineUserDetected = (roomId) => {
+      console.log("we have offline user Again");
       const isThere = conversations.find(
         (convo) => convo.roomId === roomId && convo.status === "offline",
       );
