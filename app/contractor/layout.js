@@ -23,8 +23,15 @@ export default function ClientLayout({ children }) {
       joinRooms();
     });
 
-    if (socket.connected) joinRooms();
+    if (socket.disconnected) {
+      socket.connect();
+    } else {
+      joinRooms();
+    }
     return () => {
+      if (socket.connected) {
+        socket.disconnect();
+      }
       socket.off("connect");
     };
   }, []);
@@ -41,17 +48,6 @@ export default function ClientLayout({ children }) {
       socket.off("receiveMsg", handleReceiveMsg);
     };
   }, [pathname]);
-
-  useEffect(() => {
-    const handle = (roomId) => socket.emit("onlineStatusSend", roomId);
-    socket.on("onlineUserDetected", handle);
-    return () => {
-      console.log("we are unmount with logout");
-      // socket.emit("OfflineNotifyToAll");
-      socket.disconnect();
-      socket.off("onlineUserDetected", handle);
-    };
-  }, []);
 
   return (
     <div className="min-h-full flex ">
