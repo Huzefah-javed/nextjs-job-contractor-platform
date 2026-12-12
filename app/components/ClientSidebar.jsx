@@ -7,7 +7,13 @@ import { usePathname } from "next/navigation";
 import { logoutAction } from "@/serverActions/login";
 import { useRouter } from "next/navigation";
 
-export default function ClientSidebar({ setMsgCount, msgCount }) {
+export default function ClientSidebar({
+  setMsgCount,
+  msgCount,
+  setIsNotificationOpen,
+  setNotificationCount,
+  notificationCount,
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -56,27 +62,45 @@ export default function ClientSidebar({ setMsgCount, msgCount }) {
             {menuItems.map((item) => {
               const isActive = pathname === item.href;
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() =>
-                    item.label === "chats" ? setMsgCount(0) : null
-                  }
-                  className={`text-sm font-semibold pl-2 transition-colors ${
-                    isActive
-                      ? "text-[#22C55E]"
-                      : "text-gray-700 hover:text-gray-900"
-                  }`}
-                >
-                  {item.label}{" "}
-                  {item.label === "chats" && msgCount > 0 && (
-                    <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
-                      {msgCount > 99 ? "99+" : msgCount}
-                    </span>
-                  )}
-                </Link>
+                <>
+                  <Link
+                    key={item?.href}
+                    href={item?.href}
+                    onClick={() => {
+                      if (item.label === "chats") setMsgCount(0);
+                      if (item.label === "notifications")
+                        setIsNotificationOpen(true);
+                    }}
+                    className={`text-sm font-semibold pl-2 transition-colors ${
+                      isActive
+                        ? "text-[#22C55E]"
+                        : "text-gray-700 hover:text-gray-900"
+                    }`}
+                  >
+                    {item.label}{" "}
+                    {item.label === "chats" && msgCount > 0 && (
+                      <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                        {msgCount > 99 ? "99+" : msgCount}
+                      </span>
+                    )}
+                  </Link>
+                </>
               );
             })}
+            <button
+              onClick={() => {
+                setIsNotificationOpen(true);
+                setNotificationCount(0);
+              }}
+              className={`text-sm font-semibold transition-colors text-[#22C55E]`}
+            >
+              Notifications{" "}
+              {notificationCount > 0 && (
+                <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                  {notificationCount > 99 ? "99+" : notificationCount}
+                </span>
+              )}
+            </button>
           </nav>
         </div>
 

@@ -68,7 +68,8 @@ export const contractorSignupAction = async (prevState, formData) => {
     return {
       success: true,
       errors: {},
-      message: "Registration successful!",
+      message: "Registration successful!  Login to your account",
+      userId: String(newUser._id)
     };
   } catch (error) {
     console.error("Database Error:", error);

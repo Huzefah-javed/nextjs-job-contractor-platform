@@ -6,6 +6,7 @@ import ContractorDetailsModal from "./ContractorDetailModal";
 import ClientDetailsModal from "./ClientDetailModal";
 import { userProfileStatus } from "@/serverActions/userProfileStatus";
 import LoadingSpinner from "@/app/loading";
+import socket from "@/config/socket.config";
 
 export default function UserTable() {
   const [users, setUsers] = useState([]);
@@ -28,6 +29,11 @@ export default function UserTable() {
       await userProfileStatus(user, action);
       if (view) setView(null);
       setRefreshKey((prev) => !prev);
+      socket.emit("notification", {
+        receiverId: user,
+        msg: `Your account has been ${action} by admin`,
+        byAdmin: true,
+      });
     });
   };
   useEffect(() => {

@@ -17,7 +17,11 @@ async function getMetricsData() {
         total: { $sum: 1 },
         active: {
           $sum: {
-            $cond: [{ $eq: [{ $toLower: "$profileStatus" }, "approved"] }, 1, 0],
+            $cond: [
+              { $eq: [{ $toLower: "$profileStatus" }, "approved"] },
+              1,
+              0,
+            ],
           },
         },
         suspended: {
@@ -46,9 +50,6 @@ export default async function UserManagementPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
         </div>
-        <button className="px-6 py-2 bg-[#1E1E1E] text-white text-xs font-bold rounded-full hover:bg-black transition-colors tracking-wide">
-          Create New User
-        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

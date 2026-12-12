@@ -6,9 +6,13 @@ import { useEffect, useState } from "react";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import socket from "@/config/socket.config";
 import { toast } from "react-toastify";
+import NotificationDrawer from "../components/NotificationDrawer";
 
 export default function ClientLayout({ children }) {
   const [msgCount, setMsgCount] = useState(0);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
+
   const pathname = usePathname();
 
   useEffect(() => {
@@ -45,11 +49,31 @@ export default function ClientLayout({ children }) {
     return () => socket.off("receiveMsg", handleReceiveMsg);
   }, [pathname]);
 
+  useEffect(() => {
+    const handleNotification = async () => {
+      toast.info("you have new notification");
+      setNotificationCount((prev) => prev + 1);
+    };
+    socket.on("notification", handleNotification);
+    return () => {
+      socket.off("notification", handleNotification);
+    };
+  }, []);
+
   return (
     <div className="min-h-full flex gap-4 ">
-      <ClientSidebar msgCount={msgCount} setMsgCount={setMsgCount} />
+      <ClientSidebar
+        msgCount={msgCount}
+        setMsgCount={setMsgCount}
+        setIsNotificationOpen={setIsNotificationOpen}
+        setNotificationCount={setNotificationCount}
+        notificationCount={notificationCount}
+      />
       <div className="flex-[80%]">{children}</div>
       {/* <ClientProfileCard /> */}
+      {isNotificationOpen && (
+        <NotificationDrawer setIsOpen={setIsNotificationOpen} />
+      )}
     </div>
   );
 }

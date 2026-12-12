@@ -7,9 +7,13 @@ import socket from "@/config/socket.config";
 import { toast } from "react-toastify";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import NotificationDrawer from "../components/NotificationDrawer";
 
 export default function ClientLayout({ children }) {
   const [msgCount, setMsgCount] = useState(0);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
+
   const pathname = usePathname();
 
   useEffect(() => {
@@ -49,11 +53,31 @@ export default function ClientLayout({ children }) {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const handleNotification = async () => {
+      toast.info("you have new notification");
+      setNotificationCount((prev) => prev + 1);
+    };
+    socket.on("notification", handleNotification);
+    return () => {
+      socket.off("notification", handleNotification);
+    };
+  }, []);
+
   return (
     <div className="min-h-full flex ">
-      <ContractorSidebar setMsgCount={setMsgCount} msgCount={msgCount} />
+      <ContractorSidebar
+        setMsgCount={setMsgCount}
+        msgCount={msgCount}
+        setIsNotificationOpen={setIsNotificationOpen}
+        setNotificationCount={setNotificationCount}
+        notificationCount={notificationCount}
+      />
       <div className="flex-[80%]">{children}</div>
       {/* <ContractorProfileCard /> */}
+      {isNotificationOpen && (
+        <NotificationDrawer setIsOpen={setIsNotificationOpen} />
+      )}
     </div>
   );
 }

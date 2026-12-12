@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 import { logoutAction } from "@/serverActions/login";
 import { useRouter } from "next/navigation";
 
-export default function AdminSidebar() {
+export default function AdminSidebar({
+  setIsNotificationOpen,
+  setNotificationCount,
+  notificationCount,
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -48,6 +52,20 @@ export default function AdminSidebar() {
               </Link>
             );
           })}
+          <button
+            onClick={() => {
+              setIsNotificationOpen(true);
+              setNotificationCount(0);
+            }}
+            className={`text-sm font-semibold transition-colors text-[#22C55E]`}
+          >
+            Notifications{" "}
+            {notificationCount > 0 && (
+              <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                {notificationCount > 99 ? "99+" : notificationCount}
+              </span>
+            )}
+          </button>
         </nav>
       </div>
 
