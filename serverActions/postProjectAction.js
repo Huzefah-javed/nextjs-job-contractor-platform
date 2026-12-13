@@ -50,7 +50,7 @@ export const postProjectAction = async (prevState, form) => {
     return {
       success: true,
       errors: {},
-      message: "Post Project successful!",
+      message: "Created successfully, wait for Admin to approve",
     };
   } catch (error) {
     console.error("Database Error:", error);

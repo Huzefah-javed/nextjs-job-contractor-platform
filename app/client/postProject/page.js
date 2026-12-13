@@ -1,6 +1,7 @@
 "use client";
 
 import LoadingSpinner from "@/app/loading";
+import socket from "@/config/socket.config";
 import { postProjectAction } from "@/serverActions/postProjectAction";
 import React, { useState, useActionState, useEffect } from "react";
 import { toast } from "react-toastify";
@@ -13,6 +14,11 @@ export default function PostProjectForm() {
   useEffect(() => {
     if (state?.success) {
       toast.success(state.message || "Project posted successfully.");
+       socket.emit("notification", {
+              msg: `New project by a client, need your approvement`,
+              forAdmin: true,
+              link:"/admin/jobApprovals"
+            });
     } else if (state?.error) {
       toast.error(state.error || "Internal server error");
     } else if (state?.message && !state?.success) {

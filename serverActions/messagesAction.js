@@ -4,6 +4,7 @@ import { dbConnect } from "@/config/db.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import Message from "@/schemas/message.schema";
 import { ProjectPost } from "@/schemas/project.schema";
+import { Proposal } from "@/schemas/proposal.schema";
 import mongoose from "mongoose";
 
 export const MessageAction = async (

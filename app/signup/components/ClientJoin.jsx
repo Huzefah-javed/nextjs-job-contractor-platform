@@ -101,7 +101,7 @@ export default function ClientJoin({ handleFormSubmission, stateErrors }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-gray-700">
-              Business Email Address <span className="text-red-500">*</span>
+              Business Email or personal <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
@@ -110,6 +110,17 @@ export default function ClientJoin({ handleFormSubmission, stateErrors }) {
               className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-green-500 placeholder-gray-300"
               required
             />
+            <div className="mt-1 px-3.5 py-2.5 bg-green-50/70 border border-green-200 rounded-xl">
+              <h3 className="text-xs font-extrabold uppercase tracking-wide text-green-800">
+                Important Caution: Escrow Verified Account Required
+              </h3>
+              <p className="text-xs font-bold text-gray-700 mt-0.5 leading-relaxed">
+                The email you provide here must have an escrow-verified account
+                attached to it; otherwise, this provided email will be
+                considered for escrow transactions and used to create an escrow
+                over it.
+              </p>
+            </div>
             {stateErrors?.email && (
               <p className="text-red-500 text-xs font-semibold mt-1 pl-1">
                 {stateErrors.email}

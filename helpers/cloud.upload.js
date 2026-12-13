@@ -1,6 +1,7 @@
 import cloudinary from "@/config/cloudnary.config.js";
 
 export const uploadToCloud = async (file, folderName) => {
+  if (!file) return;
   try {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);

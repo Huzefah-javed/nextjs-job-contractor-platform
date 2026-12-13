@@ -1,6 +1,7 @@
 "use client";
 
 import LoadingSpinner from "@/app/loading";
+import socket from "@/config/socket.config";
 import { submitProposalAction } from "@/serverActions/proposalAction";
 import React, { useActionState, useState, useEffect } from "react";
 import { toast } from "react-toastify";
@@ -15,6 +16,11 @@ export default function SubmitProposalModal({ job, isOpen, onClose }) {
   useEffect(() => {
     if (state?.success) {
       toast.success(state?.message || "Proposal submitted successfully!");
+      socket.emit("notification", {
+        receiverId: job.clientId,
+        msg:"you have proposal on your job",
+        link:`/client/proposalJobs/${job._id}/proposal`
+      })
     } else if (state?.error || state?.success === false) {
       toast.error(
         state?.error ||

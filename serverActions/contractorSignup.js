@@ -30,10 +30,10 @@ export const contractorSignupAction = async (prevState, formData) => {
   );
   if (!result2) console.log("cloud failed 2");
 
-  form.docFrontLink = result1.secureUrl;
-  form.docFrontPublicId = result1.publicId;
-  form.docBackLink = result2.secureUrl;
-  form.docBackPublicId = result2.publicId;
+  form.docFrontLink = result1.secureUrl || null;
+  form.docFrontPublicId = result1.publicId || null;
+  form.docBackLink = result2.secureUrl || null;
+  form.docBackPublicId = result2.publicId || null;
 
   console.log(form);
 

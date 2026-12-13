@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 export default function FreelancerJoin({ handleFormSubmission, stateErrors }) {
-  const [docType, setDocType] = useState("gov_id"); // 'gov_id' or 'passport'
+  const [docType, setDocType] = useState("gov_id");
   const [frontFileName, setFrontFileName] = useState("");
   const [backFileName, setBackFileName] = useState("");
 
@@ -43,6 +43,16 @@ export default function FreelancerJoin({ handleFormSubmission, stateErrors }) {
             className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-green-500 placeholder-gray-300"
             required
           />
+          <div className="mt-1 px-3.5 py-2.5 bg-green-50/70 border border-green-200 rounded-xl">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-green-800">
+              Important Caution: Escrow Verified Account Required
+            </h3>
+            <p className="text-xs font-bold text-gray-700 mt-0.5 leading-relaxed">
+              The email you provide here must have an escrow-verified account
+              attached to it; otherwise, this provided email will be considered
+              for escrow transactions and used to create an escrow over it.
+            </p>
+          </div>
           {stateErrors?.email && (
             <p className="text-red-500 text-xs font-semibold mt-1 pl-1">
               {stateErrors.email}
@@ -206,33 +216,37 @@ export default function FreelancerJoin({ handleFormSubmission, stateErrors }) {
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-gray-700">
-              {docType === "gov_id" ? "Govt ID (Back)" : "Passport Info (Back)"}{" "}
-              <span className="text-red-500">*</span>
-            </label>
-            <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 bg-white rounded-2xl cursor-pointer hover:border-green-500 transition-colors text-center">
-              <span className="text-xs text-gray-500 font-medium truncate max-w-[200px]">
-                {backFileName || "Click to upload Back picture"}
-              </span>
-              <span className="text-[10px] text-gray-400 mt-1">
-                PNG, JPG or PDF
-              </span>
-              <input
-                type="file"
-                name="documentBack"
-                accept="image/*,application/pdf"
-                className="hidden"
-                required
-                onChange={(e) => setBackFileName(e.target.files[0]?.name || "")}
-              />
-            </label>
-            {stateErrors?.docBackLink && (
-              <p className="text-red-500 text-xs font-semibold pl-1">
-                {stateErrors.docBackLink}
-              </p>
-            )}
-          </div>
+          {docType === "gov_id" && (
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-gray-700">
+                Govt ID (Back)
+                <span className="text-red-500">*</span>
+              </label>
+              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 bg-white rounded-2xl cursor-pointer hover:border-green-500 transition-colors text-center">
+                <span className="text-xs text-gray-500 font-medium truncate max-w-[200px]">
+                  {backFileName || "Click to upload Back picture"}
+                </span>
+                <span className="text-[10px] text-gray-400 mt-1">
+                  PNG, JPG or PDF
+                </span>
+                <input
+                  type="file"
+                  name="documentBack"
+                  accept="image/*,application/pdf"
+                  className="hidden"
+                  required
+                  onChange={(e) =>
+                    setBackFileName(e.target.files[0]?.name || "")
+                  }
+                />
+              </label>
+              {stateErrors?.docBackLink && (
+                <p className="text-red-500 text-xs font-semibold pl-1">
+                  {stateErrors.docBackLink}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Checkboxes */}

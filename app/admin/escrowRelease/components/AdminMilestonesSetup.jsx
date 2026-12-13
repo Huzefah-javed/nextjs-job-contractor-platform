@@ -4,12 +4,16 @@ import React, { useState } from "react";
 import { CheckCircle2, Clock, DollarSign, Hourglass, X } from "lucide-react";
 import { updateMilestoneStatusAction } from "@/serverActions/updateMilestoneStatusAction";
 import LoadingSpinner from "@/app/loading";
+import socket from "@/config/socket.config";
+import { toast } from "react-toastify";
 
 export default function AdminMilestoneReviewModal({
   milestones,
   escrowId,
   transactionId,
   clientEmail,
+  contractorId,
+  clientId,
   onClose,
 }) {
   const [loading, setLoading] = useState(false);
@@ -60,13 +64,23 @@ export default function AdminMilestoneReviewModal({
         );
       }
       if (res.success) {
-        console.log(res.message);
-        if (onUpdateStatus) onUpdateStatus();
+        socket.emit("notification", {
+          receiverId: contractorId,
+          msg: `Admin released the fund of one milestone`,
+          byAdmin: true,
+          link: "/contractor/myProjects",
+        });
+        socket.emit("notification", {
+          receiverId: clientId,
+          msg: `Admin released the fund of one milestone`,
+          byAdmin: true,
+          link: "/contractor/myProjects",
+        });
       } else {
-        console.error(res.message);
+        toast.error(res.message);
       }
     } catch (error) {
-      console.error("Error releasing milestone funds:", error);
+      toast.error("Error releasing milestone funds:");
     } finally {
       setLoading(false);
       onClose();
@@ -126,7 +140,8 @@ export default function AdminMilestoneReviewModal({
                   const isPending = statusStr === "pending";
                   const isApproved = statusStr === "approved";
                   const isCompleted = statusStr === "completed";
-                  const isCompletedWithPayment = statusStr === "completedWithPayment";
+                  const isCompletedWithPayment =
+                    statusStr === "completedWithPayment";
 
                   // Dynamic Status Badge Styling
                   let statusClasses = "bg-gray-100 text-gray-600";
@@ -198,7 +213,7 @@ export default function AdminMilestoneReviewModal({
                         ) : isCompletedWithPayment ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A] bg-[#16A34A]/10 px-2.5 py-1 rounded-md border border-[#16A34A]/20">
                             <CheckCircle2 size={12} />
-                             Completed with payment
+                            Completed with payment
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">

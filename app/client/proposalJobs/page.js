@@ -192,12 +192,6 @@ export default async function ApprovedJobsPage() {
                     <td className="py-4 px-5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2.5">
                         <Link
-                          href={`/jobs/${job.id}`}
-                          className="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs hover:bg-gray-50 transition-all shadow-sm active:scale-95"
-                        >
-                          View Job
-                        </Link>
-                        <Link
                           href={`/client/proposalJobs/${job.id}/proposal`}
                           className={`px-4 py-2 rounded-xl font-bold text-xs transition-all shadow-sm flex items-center gap-2 active:scale-95 ${
                             job.proposalCount > 0

@@ -8,11 +8,13 @@ export default function EscrowProjectCard({
   contractor,
   escrowId,
   client,
+  clientId,
+  contractorId,
   clientEmail,
   milestoneAmount,
   transactionId,
   statusText,
-  statusVariant = "pending", 
+  statusVariant = "pending",
   milestones = [],
 }) {
   const [milestoneAppear, setMilestoneAppear] = useState(false);
@@ -81,13 +83,14 @@ export default function EscrowProjectCard({
         </div>
       </div>
 
-    
       {milestoneAppear && (
         <AdminMilestoneReviewModal
           milestones={milestones}
           escrowId={escrowId}
           transactionId={transactionId}
           clientEmail={clientEmail}
+          clientId={clientId}
+          contractorId={contractorId}
           onClose={() => setMilestoneAppear(false)}
         />
       )}

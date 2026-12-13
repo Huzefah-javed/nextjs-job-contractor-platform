@@ -29,8 +29,15 @@ export const chatRoomCreationAction = async (chatInfoObj) => {
     };
   }
   const roomId = `${jobId}-${clientId}-${contractorId}`;
-
   try {
+    const response = await ChatRoom.findOne({ roomId });
+    if (response) {
+      return {
+        success: true,
+        chatId: response._id,
+        notify: false,
+      };
+    }
     const data = await ChatRoom.create({
       roomId,
       clientId,
@@ -38,12 +45,9 @@ export const chatRoomCreationAction = async (chatInfoObj) => {
       jobId,
       proposalId,
     });
-    return { success: true, chatId: data._id };
+
+    return { success: true, chatId: data._id, notify: true };
   } catch (error) {
-    if (error.code === 11000) {
-      const data = await ChatRoom.findOne({ roomId });
-      return { success: true, chatId: data._id };
-    }
     console.log(error);
     return { success: false };
   }

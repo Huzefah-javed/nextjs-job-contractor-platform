@@ -4,6 +4,8 @@ import { approveProjectAction } from "@/serverActions/approveProjectAction";
 import { getProjectsPaginatedAction } from "@/serverActions/getProjectsPaginatedAction";
 import React, { useState, useEffect, useTransition } from "react";
 import ProjectDetailsModal from "./ProjectDetailModel";
+import { toast } from "react-toastify";
+import socket from "@/config/socket.config";
 
 export default function ContractorCardsList() {
   const [contractors, setContractors] = useState([]);
@@ -29,7 +31,7 @@ export default function ContractorCardsList() {
           setTotalItems(res.pagination.totalProjects);
         }
       } catch (err) {
-        console.error("Failed to load contractors:", err);
+        toast.error("Failed to load contractors:", err);
       } finally {
         setIsLoading(false);
       }
@@ -38,10 +40,16 @@ export default function ContractorCardsList() {
     loadContractors();
   }, [page, refreshKey]);
 
-  const handleToggle = (id) => {
+  const handleToggle = (id, contractorId) => {
     startTransition(async () => {
       await approveProjectAction(id);
       setRefreshKey((prev) => !prev);
+      socket.emit("notification", {
+        receiverId: contractorId,
+        msg: `Your project approved by admin`,
+        byAdmin: true,
+        link: "/client/proposalJobs",
+      });
     });
   };
 
@@ -87,7 +95,9 @@ export default function ContractorCardsList() {
                 <button
                   type="button"
                   disabled={isPending}
-                  onClick={() => handleToggle(contractor._id)}
+                  onClick={() =>
+                    handleToggle(contractor._id, contractor.clientId)
+                  }
                   className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     contractor.isActive ? "bg-[#16A34A]" : "bg-gray-300"
                   }`}

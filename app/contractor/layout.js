@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import NotificationDrawer from "../components/NotificationDrawer";
 
-export default function ClientLayout({ children }) {
+export default function ContractorLayout({ children }) {
   const [msgCount, setMsgCount] = useState(0);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
@@ -52,6 +52,15 @@ export default function ClientLayout({ children }) {
       socket.off("receiveMsg", handleReceiveMsg);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    const handleOnlineDetected = (roomId) =>
+      socket.emit("onlineStatusSend", roomId);
+    socket.on("onlineUserDetected", handleOnlineDetected);
+    return () => {
+      socket.off("onlineUserDetected", handleOnlineDetected);
+    };
+  }, []);
 
   useEffect(() => {
     const handleNotification = async () => {

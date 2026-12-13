@@ -7,6 +7,7 @@ import ClientJoin from "./components/ClientJoin";
 import { clientSignupAction } from "@/serverActions/clientSignup";
 import { contractorSignupAction } from "@/serverActions/contractorSignup";
 import { createNotification } from "@/serverActions/notificationActions";
+import LoadingSpinner from "../loading";
 
 export default function Signup() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -44,7 +45,7 @@ export default function Signup() {
 
   return (
     <>
-      {isPending && <h1>Loading ....... </h1>}
+      {isPending && <LoadingSpinner />}
       {!selectedRole && (
         <JoinRoleSelection
           setSelectedRole={setSelectedRole}

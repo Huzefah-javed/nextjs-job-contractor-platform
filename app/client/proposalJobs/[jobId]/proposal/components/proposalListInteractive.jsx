@@ -7,6 +7,8 @@ import LoadingSpinner from "@/app/loading";
 import { useRouter } from "next/navigation";
 import { chatRoomCreationAction } from "@/serverActions/chatRoomAction";
 import { contractorSignupSchema } from "@/validations/contractor.signup.validation";
+import socket from "@/config/socket.config";
+import { toast } from "react-toastify";
 
 export default function ProposalListInteractive({ initialProposals, jobId }) {
   const [proposals, setProposals] = useState(initialProposals);
@@ -30,13 +32,31 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
       setIsPending(false);
 
       if (res?.success) {
+        if (res?.notify) {
+          socket.emit("notification", {
+            receiverId: contractorId,
+            msg: "Client has created chatroom with you, wait for his/her message",
+          });
+        }
         router.push(`/client/chats?chatId=${res.chatId}`);
       } else {
-        console.log(res);
+        toast.error(res.message || "An error occurred while creating chat");
       }
     } catch (err) {
-      console.log(err);
+      toast.error(
+        err || err.message || "An error occurred while creating chat",
+      );
+    } finally {
+      setIsPending(false);
     }
+  };
+
+  const handleView = (proposal) => {
+    setSelectedProposal(proposal);
+    socket.emit("notification", {
+      receiverId: proposal.contractorId,
+      msg: "Client has viewed your proposal",
+    });
   };
 
   if (proposals.length === 0) {
@@ -59,7 +79,6 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
                 <th className="py-3.5 px-5">Proposed Budget</th>
                 <th className="py-3.5 px-5">Duration</th>
                 <th className="py-3.5 px-5">Submitted Date</th>
-                <th className="py-3.5 px-5">Status</th>
                 <th className="py-3.5 px-5 text-right">Actions</th>
               </tr>
             </thead>
@@ -97,25 +116,11 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
                       {proposal.createdAt}
                     </td>
 
-                    <td className="py-4 px-5">
-                      <span
-                        className={`inline-block text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${
-                          isApproved
-                            ? "bg-green-50 text-[#16A34A] border-green-200"
-                            : isRejected
-                              ? "bg-red-50 text-red-600 border-red-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
-                        }`}
-                      >
-                        {proposal.status}
-                      </span>
-                    </td>
-
                     <td className="py-4 px-5 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
-                          onClick={() => setSelectedProposal(proposal)}
+                          onClick={() => handleView(proposal)}
                           className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 font-semibold hover:bg-gray-100 transition-all text-xs"
                         >
                           View

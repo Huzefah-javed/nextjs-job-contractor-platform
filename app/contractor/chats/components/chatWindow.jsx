@@ -103,6 +103,11 @@ export default function ChatWindow({ active, setMessages, messages }) {
           action: "decline",
         });
         toast.success(response.message || "Offer declined.");
+        socket.emit("notification", {
+          receiverId: active.clientId,
+          msg: "Contractor has decline your offer !!",
+          roomId: active.roomId,
+        });
       } else {
         toast.error(response.message || "failed to decline");
       }
@@ -140,6 +145,12 @@ export default function ChatWindow({ active, setMessages, messages }) {
             response2?.message ||
             "Offer accepted and transaction created.",
         );
+        socket.emit("notification", {
+          receiverId: active.clientId,
+          msg: "Contractor has accepted your offer !! Escrow transaction has been created for that",
+          roomId: active.roomId,
+          link: "/client/hiredProjects",
+        });
       } else if (response?.success === false || response2?.success === false) {
         toast.error(
           response?.message ||

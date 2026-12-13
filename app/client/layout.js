@@ -50,6 +50,14 @@ export default function ClientLayout({ children }) {
   }, [pathname]);
 
   useEffect(() => {
+    const handleOnlineDetected = (roomId) => socket.emit("onlineStatusSend", roomId);
+    socket.on("onlineUserDetected", handleOnlineDetected);
+    return () => {
+      socket.off("onlineUserDetected", handleOnlineDetected);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleNotification = async () => {
       toast.info("you have new notification");
       setNotificationCount((prev) => prev + 1);

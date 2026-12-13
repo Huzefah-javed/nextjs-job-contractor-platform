@@ -34,7 +34,8 @@ const chatRoomSchema = new mongoose.Schema(
   },
 );
 
-chatRoomSchema.index({ clientId: 1, contractorId: 1 }, { unique: true });
+chatRoomSchema.index({ clientId: 1 });
+chatRoomSchema.index({ contractorId: 1 });
 
 const ChatRoom =
   mongoose.models.ChatRoom || mongoose.model("ChatRoom", chatRoomSchema);
