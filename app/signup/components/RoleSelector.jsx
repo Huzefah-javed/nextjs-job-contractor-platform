@@ -10,23 +10,23 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
   }
 
   return (
-    <section className="max-w-4xl mx-auto my-16 px-6 flex flex-col items-center justify-center font-sans">
-      <h2 className="text-2xl md:text-3xl font-extrabold text-gray-800 text-center tracking-wide uppercase mb-10">
+    <section className="w-full max-w-4xl mx-auto my-8 sm:my-12 md:my-16 px-4 sm:px-6 flex flex-col items-center justify-center font-sans">
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-800 text-center tracking-wide uppercase mb-6 sm:mb-8 md:mb-10 leading-snug">
         Join as a Client or <br className="sm:hidden" /> Contractor
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full max-w-2xl mb-6 sm:mb-8">
         <div
           onClick={() => setRole("contractor")}
-          className={`cursor-pointer p-6 border-2 rounded-2xl bg-white flex flex-col justify-between transition-all duration-200 h-44 relative ${
+          className={`cursor-pointer p-4 sm:p-6 border-2 rounded-2xl bg-white flex flex-col justify-between gap-4 transition-all duration-200 min-h-[156px] sm:min-h-[176px] md:h-44 relative ${
             role === "contractor"
-              ? "border-green-500 shadow-md scale-[1.02]"
+              ? "border-green-500 shadow-md sm:scale-[1.02]"
               : "border-gray-200 hover:border-gray-300"
           }`}
         >
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-2">
             <svg
-              className="w-10 h-10 text-gray-700"
+              className="w-8 h-8 sm:w-10 sm:h-10 text-gray-700 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -40,7 +40,7 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
             </svg>
 
             <div
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
                 role === "contractor" ? "border-green-500" : "border-gray-300"
               }`}
             >
@@ -50,22 +50,22 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
             </div>
           </div>
 
-          <h3 className="text-xl font-bold text-gray-800 leading-tight">
+          <h3 className="text-lg sm:text-xl font-bold text-gray-800 leading-tight">
             I'm a Contractor, <br /> looking for work
           </h3>
         </div>
 
         <div
           onClick={() => setRole("client")}
-          className={`cursor-pointer p-6 border-2 rounded-2xl bg-white flex flex-col justify-between transition-all duration-200 h-44 relative ${
+          className={`cursor-pointer p-4 sm:p-6 border-2 rounded-2xl bg-white flex flex-col justify-between gap-4 transition-all duration-200 min-h-[156px] sm:min-h-[176px] md:h-44 relative ${
             role === "client"
-              ? "border-green-500 shadow-md scale-[1.02]"
+              ? "border-green-500 shadow-md sm:scale-[1.02]"
               : "border-gray-200 hover:border-gray-300"
           }`}
         >
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-2">
             <svg
-              className="w-10 h-10 text-gray-700"
+              className="w-8 h-8 sm:w-10 sm:h-10 text-gray-700 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -80,7 +80,7 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
 
             {/* Custom Radio Circle */}
             <div
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
                 role === "client" ? "border-green-500" : "border-gray-300"
               }`}
             >
@@ -91,7 +91,7 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
           </div>
 
           {/* Text Description */}
-          <h3 className="text-xl font-bold text-gray-800 leading-tight">
+          <h3 className="text-lg sm:text-xl font-bold text-gray-800 leading-tight">
             I'm a client, hiring <br /> for a project
           </h3>
         </div>
@@ -100,7 +100,7 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
       <button
         disabled={!role}
         onClick={handleSubmit}
-        className={`w-full max-w-xs py-3 rounded-full font-semibold text-sm transition-all duration-200 shadow-sm ${
+        className={`w-full max-w-xs min-h-[44px] py-3 px-4 rounded-full font-semibold text-sm transition-all duration-200 shadow-sm ${
           role
             ? "bg-green-800 text-white hover:bg-green-900 cursor-pointer"
             : "bg-[#A3A3A3] text-white cursor-not-allowed"
@@ -110,7 +110,7 @@ export default function JoinRoleSelection({ setSelectedRole, stateErrors }) {
       </button>
 
       {/* Redirect Footer */}
-      <p className="mt-4 text-xs text-gray-400">
+      <p className="mt-4 text-xs text-gray-400 text-center">
         Already have an account?{" "}
         <a href="/login" className="green-txt font-semibold hover:underline">
           Login!

@@ -45,6 +45,7 @@ export const authAndGetUser = async () => {
       });
       return { success: true, ...token };
     } catch (err) {
+      console.log(err);
       return { success: false };
     }
   }

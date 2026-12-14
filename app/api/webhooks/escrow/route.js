@@ -2,6 +2,7 @@ import { dbConnect } from "@/config/db.config";
 import { checkTransactionDetails } from "@/helpers/escrowApisFunc";
 import { Escrow } from "@/schemas/escrow.schema";
 import { ProjectPost } from "@/schemas/project.schema";
+import { createNotification } from "@/serverActions/notificationActions";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -23,34 +24,83 @@ export async function POST(req) {
     }
     switch (event) {
       case "agree":
-        await Escrow.updateOne(
+        const agreedResult = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
           {
             proposalEscrowStatus: "termsAccepted",
             clientEscrowStatus: "termsAccepted",
           },
         );
+        await Promise.all([
+          createNotification({
+            receiverId: agreedResult.clientId,
+            msg: `Both parties has agreed with the term. Escrow transaction id for that is ${agreedResult.transactionId}`,
+            link: "/client/hiredProjects",
+          }),
+          createNotification({
+            receiverId: agreedResult.contractorId,
+            msg: `Both parties has agreed with the term. Escrow transaction id for that is ${agreedResult.transactionId}`,
+            link: "/contractor/myProjects",
+          }),
+        ]);
         break;
       case "payment_sent":
-        await Escrow.updateOne(
+        const paymentSentEscrow = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
           { clientEscrowStatus: "payment_sent" },
         );
+        await Promise.all([
+          createNotification({
+            receiverId: paymentSentEscrow.clientId,
+            msg: `Your payment has successfully sent to Escrow for transaction id is ${paymentSentEscrow.transactionId} `,
+            link: "/client/hiredProjects",
+          }),
+          createNotification({
+            receiverId: paymentSentEscrow.contractorId,
+            msg: `Client has successfully sent payment to Escrow for transaction id is ${paymentSentEscrow.transactionId} `,
+            link: "/contractor/myProjects",
+          }),
+        ]);
         break;
       case "payment_approved":
-        await Escrow.updateOne(
+        const paymentApprovedEscrow = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
           { clientEscrowStatus: "payment_approved", activeAt: new Date() },
         );
+        await Promise.all([
+          createNotification({
+            receiverId: paymentApprovedEscrow.clientId,
+            msg: `Your payment has successfully approved by the Escrow for transaction id is ${paymentApprovedEscrow.transactionId} `,
+            link: "/client/hiredProjects",
+          }),
+          createNotification({
+            receiverId: paymentApprovedEscrow.contractorId,
+            msg: `Client payment has successfully approved by the Escrow for transaction id is ${paymentApprovedEscrow.transactionId} `,
+            link: "/contractor/myProjects",
+          }),
+        ]);
+
         break;
       case "ship":
-        await Escrow.findOneAndUpdate(
+        const shippedResponse = await Escrow.findOneAndUpdate(
           { transactionId: transaction_id },
           { "milestones.$[elem].status": "pending" },
           {
             arrayFilters: [{ "elem.escrowMilestoneId": { $in: item_ids } }],
           },
         );
+        await Promise.all([
+          createNotification({
+            receiverId: shippedResponse.clientId,
+            msg: `Contractor has successfully shipped one or more milestone for Escrow transaction id ${shippedResponse.transactionId}.`,
+            link: "/client/hiredProjects",
+          }),
+          createNotification({
+            receiverId: shippedResponse.contractorId,
+            msg: `you successfully shipped one or more milestone for Escrow transaction id ${shippedResponse.transactionId}, wait for client response`,
+            link: "/contractor/myProjects",
+          }),
+        ]);
         break;
       case "receive":
         const response = await Escrow.findOneAndUpdate(
@@ -61,7 +111,18 @@ export async function POST(req) {
             returnDocument: "after",
           },
         );
-
+        await Promise.all([
+          createNotification({
+            receiverId: response.clientId,
+            msg: `you have successfully received one or more milestone for Escrow transaction id ${response.transactionId}. Now wait for admin to release the fund`,
+            link: "/client/hiredProjects",
+          }),
+          createNotification({
+            receiverId: response.contractorId,
+            msg: `Client has successfully received one or more milestone for Escrow transaction id ${response.transactionId}. Now wait for admin to release the fund`,
+            link: "/contractor/myProjects",
+          }),
+        ]);
         break;
 
       case "accept":
@@ -89,6 +150,16 @@ export async function POST(req) {
               { escrowId: res._id },
               { projectPhase: "completed" },
             ),
+            createNotification({
+              receiverId: res.clientId,
+              msg: `Contractor has successfully received payment of one or more milestone for Escrow transaction id ${agreedResult.transactionId}`,
+              link: "/client/hiredProjects",
+            }),
+            createNotification({
+              receiverId: res.contractorId,
+              msg: `You has successfully received payment of one or more milestone for Escrow transaction id ${agreedResult.transactionId}`,
+              link: "/contractor/myProjects",
+            }),
           ]);
         }
         break;

@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Bell, Menu, MessageSquare, X } from "lucide-react";
 import { logoutAction } from "@/serverActions/login";
-import { useRouter } from "next/navigation";
 
 export default function ClientSidebar({
   setMsgCount,
@@ -16,6 +16,7 @@ export default function ClientSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const menuItems = [
     { label: "Dashboard", href: "/client/dashboard" },
@@ -50,53 +51,70 @@ export default function ClientSidebar({
     }
   };
 
-  return (
-    <aside className="flex-[25%] h-screen sticky top-0 bg-white border-r border-gray-100 flex flex-col justify-between px-6 py-8 font-sans overflow-y-auto">
+  const sidebarContent = (
+    <>
       <div className="flex flex-col gap-8">
         <div className="space-y-5">
-          <div className="text-gray-500 text-xs font-bold tracking-wider uppercase pl-2">
-            Contractor Panel
+          <div className="flex items-center justify-between pl-2">
+            <div className="text-gray-500 text-xs font-bold tracking-wider uppercase">
+              Contractor Panel
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(false)}
+              aria-label="Close sidebar"
+              className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <nav className="flex flex-col gap-5">
             {menuItems.map((item) => {
               const isActive = pathname === item.href;
+              const isChatItem = item.label === "chats";
               return (
-                <>
-                  <Link
-                    key={item?.href}
-                    href={item?.href}
-                    onClick={() => {
-                      if (item.label === "chats") setMsgCount(0);
-                      if (item.label === "notifications")
-                        setIsNotificationOpen(true);
-                    }}
-                    className={`text-sm font-semibold pl-2 transition-colors ${
-                      isActive
-                        ? "text-[#22C55E]"
-                        : "text-gray-700 hover:text-gray-900"
-                    }`}
-                  >
-                    {item.label}{" "}
-                    {item.label === "chats" && msgCount > 0 && (
-                      <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
-                        {msgCount > 99 ? "99+" : msgCount}
-                      </span>
-                    )}
-                  </Link>
-                </>
+                <Link
+                  key={item?.href}
+                  href={item?.href}
+                  onClick={() => {
+                    if (isChatItem) setMsgCount(0);
+                    if (item.label === "notifications")
+                      setIsNotificationOpen(true);
+                    setIsMobileOpen(false);
+                  }}
+                  className={`inline-flex items-center gap-2 text-sm font-semibold pl-2 transition-colors ${
+                    isActive
+                      ? "text-[#22C55E]"
+                      : "text-gray-700 hover:text-gray-900"
+                  }`}
+                >
+                  {isChatItem && (
+                    <MessageSquare className="w-4 h-4 flex-shrink-0" />
+                  )}
+                  <span>{item.label}</span>
+                  {isChatItem && msgCount > 0 && (
+                    <span className="ml-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                      {msgCount > 99 ? "99+" : msgCount}
+                    </span>
+                  )}
+                </Link>
               );
             })}
+
             <button
+              type="button"
               onClick={() => {
                 setIsNotificationOpen(true);
                 setNotificationCount(0);
+                setIsMobileOpen(false);
               }}
-              className={`text-sm font-semibold transition-colors text-[#22C55E]`}
+              className={`inline-flex items-center gap-2 text-sm font-semibold pl-2 transition-colors text-[#22C55E]`}
             >
-              Notifications{" "}
+              <Bell className="w-4 h-4 flex-shrink-0" />
+              <span>Notifications</span>
               {notificationCount > 0 && (
-                <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+                <span className="ml-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
                   {notificationCount > 99 ? "99+" : notificationCount}
                 </span>
               )}
@@ -111,7 +129,7 @@ export default function ClientSidebar({
 
           <div className="flex flex-col gap-4 pl-2">
             {contractors.map((contractor, index) => (
-              <div key={index} className="flex items-center gap-3">
+              <div key={index} className="flex items-center gap-3 min-w-0">
                 <div className="relative w-9 h-9 rounded-full overflow-hidden bg-gray-100 flex-shrink-0">
                   <Image
                     src={contractor.image}
@@ -120,11 +138,11 @@ export default function ClientSidebar({
                     className="object-cover"
                   />
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-gray-800 leading-tight">
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-bold text-gray-800 leading-tight truncate">
                     {contractor.name}
                   </span>
-                  <span className="text-[10px] text-gray-400 font-medium">
+                  <span className="text-[10px] text-gray-400 font-medium truncate">
                     {contractor.role}
                   </span>
                 </div>
@@ -142,6 +160,7 @@ export default function ClientSidebar({
         <div className="flex flex-col gap-4">
           <Link
             href="/contractor/settings"
+            onClick={() => setIsMobileOpen(false)}
             className={`flex items-center gap-2 text-sm font-semibold pl-2 transition-colors ${
               pathname === "/contractor/settings"
                 ? "text-[#22C55E]"
@@ -170,8 +189,12 @@ export default function ClientSidebar({
           </Link>
 
           <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 text-sm font-semibold pl-2 text-[#EF4444] hover:text-red-700 transition-colors w-full text-left"
+            type="button"
+            onClick={() => {
+              setIsMobileOpen(false);
+              handleLogout();
+            }}
+            className="flex items-center gap-2 text-sm font-semibold pl-2 text-[#EF4444] hover:text-red-700 transition-colors w-full text-left cursor-pointer"
           >
             <svg
               className="w-4 h-4 flex-shrink-0 rotate-180"
@@ -190,6 +213,45 @@ export default function ClientSidebar({
           </button>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIsMobileOpen(true)}
+        aria-label="Open client menu"
+        aria-expanded={isMobileOpen}
+        className="fixed top-4 left-4 z-40 lg:hidden inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#16A34A] text-white shadow-lg hover:bg-[#15803D] transition-colors cursor-pointer"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+
+      {/* Mobile Backdrop */}
+      <div
+        onClick={() => setIsMobileOpen(false)}
+        aria-hidden="true"
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 lg:hidden ${
+          isMobileOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* Mobile Left Slide-In Drawer */}
+      <aside
+        aria-label="Client Sidebar Mobile"
+        className={`fixed top-0 left-0 z-50 h-screen w-72 max-w-[85vw] bg-white border-r border-gray-100 flex flex-col justify-between px-6 py-8 font-sans overflow-y-auto shadow-xl transition-transform duration-300 ease-in-out lg:hidden ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {sidebarContent}
+      </aside>
+
+      <aside className="hidden lg:flex lg:flex-[25%] lg:min-w-[250px] lg:max-w-[300px] h-screen sticky top-0 bg-white border-r border-gray-100 flex-col justify-between px-6 py-8 font-sans overflow-y-auto">
+        {sidebarContent}
+      </aside>
+    </>
   );
 }

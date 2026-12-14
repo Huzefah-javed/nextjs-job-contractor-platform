@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Bell, Menu, X } from "lucide-react";
 import { logoutAction } from "@/serverActions/login";
-import { useRouter } from "next/navigation";
 
 export default function AdminSidebar({
   setIsNotificationOpen,
@@ -13,6 +13,7 @@ export default function AdminSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const menuItems = [
     { label: "Dashboard", href: "/admin/dashboard" },
@@ -28,11 +29,21 @@ export default function AdminSidebar({
     }
   };
 
-  return (
-    <aside className="flex-[20%] max-h-screen h-screen sticky top-0 bg-white border-r border-gray-100 flex flex-col justify-between px-6 py-8 font-sans">
+  const sidebarContent = (
+    <>
       <div className="flex flex-col gap-8">
-        <div className="text-gray-500 text-xs font-bold tracking-wider uppercase pl-2">
-          Admin Panel
+        <div className="flex items-center justify-between pl-2">
+          <div className="text-gray-500 text-xs font-bold tracking-wider uppercase">
+            Admin Panel
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen(false)}
+            aria-label="Close sidebar"
+            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         <nav className="flex flex-col gap-5">
@@ -42,6 +53,7 @@ export default function AdminSidebar({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setIsMobileOpen(false)}
                 className={`text-sm font-semibold pl-2 transition-colors ${
                   isActive
                     ? "text-[#22C55E]"
@@ -52,16 +64,20 @@ export default function AdminSidebar({
               </Link>
             );
           })}
+
           <button
+            type="button"
             onClick={() => {
               setIsNotificationOpen(true);
               setNotificationCount(0);
+              setIsMobileOpen(false);
             }}
-            className={`text-sm font-semibold transition-colors text-[#22C55E]`}
+            className="text-sm flex justify-start items-center gap-2 font-semibold pl-2 transition-colors text-[#22C55E]"
           >
-            Notifications{" "}
+            <Bell className="w-4 h-4 flex-shrink-0" />
+            <span>Notifications</span>
             {notificationCount > 0 && (
-              <span className="ml-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
+              <span className="ml-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#22C55E]/15 px-1 text-[11px] font-bold leading-none text-[#16A34A] ring-1 ring-[#22C55E]/30 align-middle">
                 {notificationCount > 99 ? "99+" : notificationCount}
               </span>
             )}
@@ -69,13 +85,14 @@ export default function AdminSidebar({
         </nav>
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 pt-8">
         <div className="text-gray-500 text-xs font-bold tracking-wider uppercase pl-2">
           Settings
         </div>
 
         <Link
           href="/admin/settings"
+          onClick={() => setIsMobileOpen(false)}
           className={`flex items-center gap-2 text-sm font-semibold pl-2 transition-colors ${
             pathname === "/admin/settings"
               ? "text-[#22C55E]"
@@ -102,9 +119,14 @@ export default function AdminSidebar({
           </svg>
           <span>Platform Settings</span>
         </Link>
+
         <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 text-sm font-semibold pl-2 text-[#EF4444] hover:text-red-700 transition-colors w-full text-left"
+          type="button"
+          onClick={() => {
+            setIsMobileOpen(false);
+            handleLogout();
+          }}
+          className="flex items-center gap-2 text-sm font-semibold pl-2 text-[#EF4444] hover:text-red-700 transition-colors w-full text-left cursor-pointer"
         >
           <svg
             className="w-4 h-4 flex-shrink-0 rotate-180"
@@ -122,6 +144,47 @@ export default function AdminSidebar({
           <span>Logout</span>
         </button>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Fixed Left-Corner Burger Button on Small Screens */}
+      <button
+        type="button"
+        onClick={() => setIsMobileOpen(true)}
+        aria-label="Open admin menu"
+        aria-expanded={isMobileOpen}
+        className="fixed top-4 left-4 z-40 lg:hidden inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#16A34A] text-white shadow-lg hover:bg-[#15803D] transition-colors cursor-pointer"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+
+      {/* Mobile Backdrop */}
+      <div
+        onClick={() => setIsMobileOpen(false)}
+        aria-hidden="true"
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 lg:hidden ${
+          isMobileOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* Mobile Left Slide-In Drawer */}
+      <aside
+        aria-label="Admin Sidebar Mobile"
+        className={`fixed top-0 left-0 z-50 h-screen w-72 max-w-[85vw] bg-white border-r border-gray-100 flex flex-col justify-between px-6 py-8 font-sans overflow-y-auto shadow-xl transition-transform duration-300 ease-in-out lg:hidden ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Desktop Sticky Sidebar */}
+      <aside className="hidden lg:flex lg:flex-[20%] lg:min-w-[240px] lg:max-w-[280px] max-h-screen h-screen sticky top-0 bg-white border-r border-gray-100 flex-col justify-between px-6 py-8 font-sans overflow-y-auto">
+        {sidebarContent}
+      </aside>
+    </>
   );
 }

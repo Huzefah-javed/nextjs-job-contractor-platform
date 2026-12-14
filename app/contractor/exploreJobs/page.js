@@ -54,11 +54,11 @@ export default function ContractorJobsList() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-4 sm:p-6">
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="bg-white rounded-2xl p-6 h-40 animate-pulse border border-gray-100 shadow-sm"
+            className="bg-white rounded-2xl p-4 sm:p-6 h-40 animate-pulse border border-gray-100 shadow-sm"
           />
         ))}
       </div>
@@ -66,45 +66,45 @@ export default function ContractorJobsList() {
   }
 
   return (
-    <div className="space-y-4 font-sans p-6">
+    <div className="space-y-4 font-sans p-4 sm:p-6">
       {/* Header replacing metric cards */}
-      <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4 mb-4 sm:mb-6">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Available Jobs</h1>
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900">
+            Available Jobs
+          </h1>
           <p className="text-xs text-gray-500 mt-0.5">
             Browse active client listings and submit proposals
           </p>
         </div>
-        <span className="text-xs font-semibold bg-green-50 text-[#16A34A] border border-green-200 px-3 py-1 rounded-full">
+        <span className="self-start sm:self-auto shrink-0 text-xs font-semibold bg-green-50 text-[#16A34A] border border-green-200 px-3 py-1 rounded-full">
           {totalItems} Open {totalItems === 1 ? "Job" : "Jobs"}
         </span>
       </div>
 
       {/* Job Cards Feed */}
       {jobs.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-sm font-medium text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-center text-sm font-medium text-gray-500">
           No available jobs found at the moment.
         </div>
       ) : (
         jobs.map((job) => (
           <div
             key={job.id}
-            className="relative bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:border-green-300 transition-all"
+            className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col justify-between hover:border-green-300 transition-all"
           >
-            <div className="absolute top-6 right-6">
-              <span className="bg-green-50 text-[#16A34A] border border-green-200 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
-                {job.budgetRange || "$25k - $50k"}
-              </span>
-            </div>
-
             <div>
-              <div className="flex items-center gap-3 mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {job.license || "Full Stack"}
                 </span>
+
+                <span className="bg-green-50 text-[#16A34A] border border-green-200 text-xs font-bold px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-sm shrink-0">
+                  {job.budgetRange || "$25k - $50k"}
+                </span>
               </div>
 
-              <h2 className="text-lg font-bold text-gray-900 mb-2">
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 mb-2 break-words">
                 {job.projectTitle}
               </h2>
 
@@ -113,7 +113,7 @@ export default function ContractorJobsList() {
                   "Looking for an experienced engineer to build a modern, high-performance web platform."}
               </p>
 
-              <div className="flex items-center gap-4 text-xs text-gray-400 font-medium mb-5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-400 font-medium mb-4 sm:mb-5">
                 <p>
                   Location:{" "}
                   <span className="text-gray-700">
@@ -126,13 +126,13 @@ export default function ContractorJobsList() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-gray-100">
               <span className="text-[11px] text-gray-400">Posted recently</span>
 
               <button
                 type="button"
                 onClick={() => handleOpenProposal(job)}
-                className="bg-[#16A34A] hover:bg-green-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 active:scale-95"
+                className="w-full sm:w-auto justify-center min-h-[40px] bg-[#16A34A] hover:bg-green-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
               >
                 Apply Now →
               </button>
@@ -143,31 +143,31 @@ export default function ContractorJobsList() {
 
       {/* Pagination Footer */}
       {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between bg-white border border-gray-200 rounded-2xl px-6 py-4 mt-6 gap-4">
-          <p className="text-xs font-medium text-gray-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between bg-white border border-gray-200 rounded-2xl px-4 sm:px-6 py-4 mt-6 gap-4">
+          <p className="text-xs font-medium text-gray-500 text-center sm:text-left">
             Showing <span className="font-bold text-gray-800">{startItem}</span>{" "}
             to <span className="font-bold text-gray-800">{endItem}</span> of{" "}
             <span className="font-bold text-gray-800">{totalItems}</span> jobs
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               disabled={page === 1}
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white transition-all"
+              className="px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white transition-all cursor-pointer"
             >
               Previous
             </button>
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                 (pageNum) => (
                   <button
                     key={pageNum}
                     type="button"
                     onClick={() => setPage(pageNum)}
-                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all ${
+                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       page === pageNum
                         ? "bg-[#16A34A] text-white shadow-sm"
                         : "text-gray-600 hover:bg-gray-100"
@@ -183,7 +183,7 @@ export default function ContractorJobsList() {
               type="button"
               disabled={page === totalPages}
               onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white transition-all"
+              className="px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white transition-all cursor-pointer"
             >
               Next
             </button>
