@@ -10,20 +10,19 @@ export default async function EscrowActivityPage() {
     getEscrowSummaryStats(),
   ]);
 
-
   return (
-    <div className="min-h-screen bg-white text-[#1A1A1A] px-6 sm:px-10 py-8">
-      <div className="max-w-[1380px] mx-auto">
+    <div className="min-h-screen bg-white text-[#1A1A1A] px-4 sm:px-6 md:px-10 py-5 sm:py-8">
+      <div className="max-w-[1380px] mx-auto min-w-0">
         {/* Header Section */}
-        <header className="mb-7">
-          <h1 className="text-[26px] font-bold text-[#1E1E1E] tracking-tight">
+        <header className="mb-5 sm:mb-7 min-w-0">
+          <h1 className="text-xl sm:text-[26px] font-bold text-[#1E1E1E] tracking-tight leading-snug break-words">
             Escrow Activity (Powered by Escrow.com)
           </h1>
-          <p className="text-[14px] text-[#4A4A4A] mt-0.5">
+          <p className="text-xs sm:text-[14px] text-[#4A4A4A] mt-1 sm:mt-0.5 leading-relaxed">
             Monitor escrow transactions and platform service fees. Payments are
             securely handled via Escrow.com.
           </p>
-          <p className="text-[11px] text-[#A8A8A8] mt-0.5">
+          <p className="text-[11px] text-[#A8A8A8] mt-1 sm:mt-0.5 leading-relaxed">
             Project Contract Connect does not hold or process escrow funds. All
             escrow services are provided by Escrow.com.
           </p>
@@ -31,7 +30,7 @@ export default async function EscrowActivityPage() {
 
         <EscrowSummaryStats stats={escrowStats} />
 
-        <section className="space-y-5">
+        <section className="space-y-4 sm:space-y-5 min-w-0 ">
           {data?.data?.map((project) => (
             <EscrowProjectCard
               key={project._id}

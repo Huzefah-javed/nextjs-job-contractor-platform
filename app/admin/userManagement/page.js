@@ -45,44 +45,48 @@ export default async function UserManagementPage() {
   const metrics = await getMetricsData();
 
   return (
-    <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
+    <div className="w-full space-y-4 sm:space-y-6 p-4 sm:p-6 lg:p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 min-w-0">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+            User Management
+          </h1>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="min-w-0 bg-white border border-gray-100 rounded-xl p-3.5 sm:p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Total Users
           </div>
-          <div className="text-lg font-bold text-gray-800">{metrics.total}</div>
+          <div className="text-lg sm:text-xl font-bold text-gray-800 break-words">
+            {metrics.total}
+          </div>
         </div>
 
-        <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
+        <div className="min-w-0 bg-white border border-gray-100 rounded-xl p-3.5 sm:p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Active Accounts
           </div>
-          <div className="text-lg font-bold text-gray-800">
+          <div className="text-lg sm:text-xl font-bold text-gray-800 break-words">
             {metrics.active}
           </div>
         </div>
 
-        <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
+        <div className="min-w-0 bg-white border border-gray-100 rounded-xl p-3.5 sm:p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Suspended Accounts
           </div>
-          <div className="text-lg font-bold text-gray-800">
+          <div className="text-lg sm:text-xl font-bold text-gray-800 break-words">
             {metrics.suspended}
           </div>
         </div>
 
-        <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
+        <div className="min-w-0 bg-white border border-gray-100 rounded-xl p-3.5 sm:p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Pending Verifications
           </div>
-          <div className="text-lg font-bold text-gray-800">
+          <div className="text-lg sm:text-xl font-bold text-gray-800 break-words">
             {metrics.pending}
           </div>
         </div>

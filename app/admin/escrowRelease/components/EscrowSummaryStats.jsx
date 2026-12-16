@@ -2,7 +2,7 @@ import React from "react";
 
 export default function EscrowSummaryStats({ stats }) {
   return (
-    <section className="grid grid-cols-3 grid-rows-1 gap-6 pb-6">
+    <section className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-6 pb-4 sm:pb-6">
       {[1, 2, 3].map((stat, idx) => {
         let label =
           stat === 1
@@ -25,12 +25,14 @@ export default function EscrowSummaryStats({ stats }) {
         return (
           <div
             key={idx}
-            className="bg-white rounded-[16px] py-5 px-6 text-center shadow-[0_2px_12px_rgba(0,0,0,0.05)] border border-[#F2F2F2]"
+            className="min-w-0 bg-white rounded-2xl sm:rounded-[16px] py-4 px-4 sm:py-5 sm:px-6 text-center shadow-[0_2px_12px_rgba(0,0,0,0.05)] border border-[#F2F2F2]"
           >
-            <p className="text-[12px] text-[#7A7A7A] font-medium mb-1.5">
+            <p className="text-[11px] sm:text-[12px] text-[#7A7A7A] font-medium mb-1.5 break-words leading-snug">
               {label}
             </p>
-            <p className="text-[15px] font-bold text-[#1E1E1E]">{value}</p>
+            <p className="text-sm sm:text-[15px] font-bold text-[#1E1E1E] break-words">
+              {value}
+            </p>
           </div>
         );
       })}
