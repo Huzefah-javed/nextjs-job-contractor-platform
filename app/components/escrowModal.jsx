@@ -9,7 +9,6 @@ import {
   Info,
   ShieldAlert,
   ShieldCheck,
-  RefreshCw,
 } from "lucide-react";
 import { projectEscrowDetails } from "@/serverActions/projectEscrowDetails";
 import { verifyCustomerEscrowStatus } from "@/serverActions/adminTransactionCreation";
@@ -142,26 +141,107 @@ export default function EscrowStatusModal({ projectId, onClose }) {
     },
   ];
 
+  const renderStep1StatusBadge = () =>
+    isEscrowVerified ? (
+      <div className="inline-flex items-center gap-1.5 bg-[#16A34A]/10 text-[#16A34A] px-3 py-1 rounded-full text-xs font-bold border border-[#16A34A]/20 shrink-0">
+        <ShieldCheck size={14} />
+        Verified
+      </div>
+    ) : (
+      <div className="inline-flex items-center gap-1.5 bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-bold border border-red-200 shrink-0">
+        <ShieldAlert size={14} />
+        Not Verified
+      </div>
+    );
+
+  const renderStep1Actions = (fullWidthOnMobile = false) =>
+    !isEscrowVerified ? (
+      <div
+        className={`flex flex-wrap items-center gap-2 ${
+          fullWidthOnMobile ? "w-full sm:w-auto" : "justify-end"
+        }`}
+      >
+        <button
+          type="button"
+          className={`inline-flex items-center justify-center gap-1.5 bg-[#16A34A] hover:bg-green-700 text-white px-3.5 py-2 sm:py-1.5 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm ${
+            fullWidthOnMobile ? "flex-1 sm:flex-initial" : ""
+          }`}
+        >
+          Verify Yourself
+        </button>
+        <button
+          type="button"
+          onClick={handleCheckEscrowStatus}
+          className={`inline-flex items-center justify-center gap-1.5 bg-[#16A34A] hover:bg-green-700 text-white px-3.5 py-2 sm:py-1.5 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm ${
+            fullWidthOnMobile ? "flex-1 sm:flex-initial" : ""
+          }`}
+        >
+          Check Escrow Verification
+        </button>
+      </div>
+    ) : null;
+
+  const renderStepStatusBadge = (step) =>
+    step.isCompleted ? (
+      <div className="inline-flex items-center gap-1.5 bg-[#16A34A]/10 text-[#16A34A] px-3 py-1 rounded-full text-xs font-bold border border-[#16A34A]/20 shrink-0">
+        <CheckCircle2 size={14} />
+        Completed
+      </div>
+    ) : (
+      <div className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 px-3 py-1 rounded-full text-xs font-bold border border-gray-200 shrink-0">
+        <Clock size={14} />
+        Pending
+      </div>
+    );
+
+  const renderStepAction = (
+    step,
+    isCurrentAction,
+    fullWidthOnMobile = false,
+  ) =>
+    isCurrentAction && step.url ? (
+      <a
+        href={step.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-green-700 text-white px-5 py-2.5 sm:py-2 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm ${
+          fullWidthOnMobile ? "w-full sm:w-auto" : ""
+        }`}
+      >
+        <span>{step.actionText}</span>
+        <ExternalLink size={14} />
+      </a>
+    ) : step.isCompleted ? (
+      <span className="text-xs text-gray-400 font-medium">—</span>
+    ) : (
+      <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
+        Awaiting
+      </span>
+    );
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      {/* Modal Container: Enforces 90vw width and 90vh max height */}
-      <div className="bg-white border border-gray-200 rounded-[24px] shadow-2xl w-[90vw]  max-h-[90vh] relative flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-2.5 sm:p-4">
+      {/* Modal Container */}
+      <div className="bg-white border border-gray-200 rounded-2xl sm:rounded-[24px] shadow-2xl w-[95vw] sm:w-[90vw] max-w-6xl max-h-[92vh] sm:max-h-[90vh] relative flex flex-col overflow-hidden">
         {loading && <LoadingSpinner />}
+
         {/* Header (Pinned) */}
-        <div className="shrink-0 flex items-center justify-between px-8 py-6 border-b border-gray-100 bg-white">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">
+        <div className="shrink-0 flex items-start sm:items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6 border-b border-gray-100 bg-white">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
               Escrow Contract Status
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
               Track verification, agreement, and funding status for this
               project.
             </p>
           </div>
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2.5 rounded-full transition-colors cursor-pointer"
+              aria-label="Close modal"
+              className="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2 sm:p-2.5 rounded-full transition-colors cursor-pointer shrink-0"
             >
               <X size={18} />
             </button>
@@ -170,23 +250,86 @@ export default function EscrowStatusModal({ projectId, onClose }) {
 
         {/* Scrollable Middle Content */}
         <div className="flex-1 overflow-y-auto">
-          {/* Table Content */}
-          <div className="p-0 w-full overflow-x-auto">
-            <table className="w-full text-sm text-left whitespace-nowrap sm:whitespace-normal">
+          {/* Mobile / Tablet Card View (< lg) */}
+          <div className="p-4 sm:p-6 space-y-3.5 lg:hidden">
+            {(isContractorSide || isClientSide) && (
+              <div className="bg-amber-50/40 border border-amber-200/70 rounded-2xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-900 text-white text-[10px] font-bold shrink-0 mt-0.5">
+                      1
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-gray-900 break-words">
+                        {verificationLabel}
+                      </p>
+                      <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
+                        {isEscrowVerified
+                          ? "Your escrow account is verified and ready."
+                          : "Verification is required before proceeding."}
+                      </p>
+                    </div>
+                  </div>
+                  {renderStep1StatusBadge()}
+                </div>
+
+                {!isEscrowVerified && (
+                  <div className="pt-2 border-t border-amber-200/50">
+                    {renderStep1Actions(true)}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {steps.map((step, index) => {
+              const isCurrentAction = step.step === currentPendingStep;
+              return (
+                <div
+                  key={index}
+                  className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p
+                      className={`font-bold text-sm leading-snug break-words ${
+                        step.isCompleted ? "text-gray-900" : "text-gray-700"
+                      }`}
+                    >
+                      {step.label}
+                    </p>
+                    {renderStepStatusBadge(step)}
+                  </div>
+
+                  {step.step === currentPendingStep && (
+                    <p className="font-semibold text-gray-500 text-xs leading-relaxed bg-gray-50 rounded-xl px-3 py-2">
+                      {step.infoText || "N/A"}
+                    </p>
+                  )}
+
+                  <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                    {renderStepAction(step, isCurrentAction, true)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table Content (lg+) */}
+          <div className="hidden lg:block p-0 w-full overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
               <thead className="bg-gray-50/80 border-b border-gray-100 text-[10px] text-gray-400 uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="px-8 py-4">Requirement / Step</th>
-                  <th className="px-8 py-4">Current Status</th>
-                  <th className="px-8 py-4">Information</th>
-                  <th className="px-8 py-4 text-right">Action</th>
+                  <th className="px-6 xl:px-8 py-4">Requirement / Step</th>
+                  <th className="px-6 xl:px-8 py-4">Current Status</th>
+                  <th className="px-6 xl:px-8 py-4">Information</th>
+                  <th className="px-6 xl:px-8 py-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {/* STEP 1: Escrow Verification (Top Row) */}
                 {(isContractorSide || isClientSide) && (
                   <tr className="bg-amber-50/20 hover:bg-gray-50/60 transition-colors">
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-2">
+                    <td className="px-6 xl:px-8 py-5">
+                      <div className="flex items-center gap-2.5">
                         <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-900 text-white text-[10px] font-bold shrink-0">
                           1
                         </span>
@@ -203,36 +346,18 @@ export default function EscrowStatusModal({ projectId, onClose }) {
                       </div>
                     </td>
 
-                    <td className="px-8 py-5">
-                      {isEscrowVerified ? (
-                        <div className="inline-flex items-center gap-1.5 bg-[#16A34A]/10 text-[#16A34A] px-3 py-1 rounded-full text-xs font-bold border border-[#16A34A]/20">
-                          <ShieldCheck size={14} />
-                          Verified
-                        </div>
-                      ) : (
-                        <div className="inline-flex items-center gap-1.5 bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-bold border border-red-200">
-                          <ShieldAlert size={14} />
-                          Not Verified
-                        </div>
-                      )}
+                    <td className="px-6 xl:px-8 py-5">
+                      {renderStep1StatusBadge()}
                     </td>
 
-                    <td className="px-8 py-5 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        {!isEscrowVerified && (
-                          <div className="flex gap-2">
-                            <button className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-green-700 text-white px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm">
-                              Verify Yourself
-                            </button>
-                            <button
-                              onClick={handleCheckEscrowStatus}
-                              className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-green-700 text-white px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm"
-                            >
-                              Check Escrow Verification
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                    <td className="px-6 xl:px-8 py-5">
+                      <span className="text-xs text-gray-400 font-medium">
+                        —
+                      </span>
+                    </td>
+
+                    <td className="px-6 xl:px-8 py-5 text-right">
+                      {renderStep1Actions(false)}
                     </td>
                   </tr>
                 )}
@@ -246,60 +371,34 @@ export default function EscrowStatusModal({ projectId, onClose }) {
                       key={index}
                       className="hover:bg-gray-50/40 transition-colors"
                     >
-                      <td className="px-8 py-5">
+                      <td className="px-6 xl:px-8 py-5">
                         <p
-                          className={`font-bold ${step.isCompleted ? "text-gray-900" : "text-gray-600"}`}
+                          className={`font-bold ${
+                            step.isCompleted ? "text-gray-900" : "text-gray-600"
+                          }`}
                         >
                           {step.label}
                         </p>
                       </td>
 
-                      <td className="px-8 py-5">
-                        {step.isCompleted ? (
-                          <div className="inline-flex items-center gap-1.5 bg-[#16A34A]/10 text-[#16A34A] px-3 py-1 rounded-full text-xs font-bold border border-[#16A34A]/20">
-                            <CheckCircle2 size={14} />
-                            Completed
-                          </div>
-                        ) : (
-                          <div className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 px-3 py-1 rounded-full text-xs font-bold border border-gray-200">
-                            <Clock size={14} />
-                            Pending
-                          </div>
-                        )}
+                      <td className="px-6 xl:px-8 py-5">
+                        {renderStepStatusBadge(step)}
                       </td>
 
-                      {step.step === currentPendingStep ? (
-                        <td className="px-2 py-5">
-                          <p
-                            className={`font-bold text-gray-400 text-[0.75rem] w-32`}
-                          >
+                      <td className="px-6 xl:px-8 py-5">
+                        {step.step === currentPendingStep ? (
+                          <p className="font-bold text-gray-400 text-xs max-w-xs leading-relaxed">
                             {step.infoText || "N/A"}
                           </p>
-                        </td>
-                      ) : (
-                        "-"
-                      )}
-
-                      <td className="px-8 py-5 text-right">
-                        {isCurrentAction && step.url ? (
-                          <a
-                            href={step.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-green-700 text-white px-5 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer shadow-sm"
-                          >
-                            {step.actionText}
-                            <ExternalLink size={14} />
-                          </a>
-                        ) : step.isCompleted ? (
+                        ) : (
                           <span className="text-xs text-gray-400 font-medium">
                             —
                           </span>
-                        ) : (
-                          <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
-                            Awaiting
-                          </span>
                         )}
+                      </td>
+
+                      <td className="px-6 xl:px-8 py-5 text-right">
+                        {renderStepAction(step, isCurrentAction, false)}
                       </td>
                     </tr>
                   );
@@ -309,9 +408,9 @@ export default function EscrowStatusModal({ projectId, onClose }) {
           </div>
 
           {/* Instructions Section */}
-          <div className="px-8 py-6 bg-gray-50/40 border-t border-gray-100">
+          <div className="px-4 py-5 sm:px-8 sm:py-6 bg-gray-50/40 border-t border-gray-100">
             <div className="flex items-center gap-2 mb-4 text-gray-900">
-              <Info size={16} className="text-[#16A34A]" />
+              <Info size={16} className="text-[#16A34A] shrink-0" />
               <h3 className="text-sm font-bold">
                 How the Escrow Process Works
               </h3>
@@ -416,13 +515,14 @@ export default function EscrowStatusModal({ projectId, onClose }) {
         </div>
 
         {/* Footer (Pinned) */}
-        <div className="shrink-0 bg-gray-50 border-t border-gray-100 px-8 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center">
-          <p className="text-[11px] text-gray-500 font-medium">
+        <div className="shrink-0 bg-gray-50 border-t border-gray-100 px-4 py-3.5 sm:px-8 sm:py-4 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-center">
+          <p className="text-[11px] text-gray-500 font-medium text-center sm:text-left">
             Escrow services are securely managed by your payment provider.
           </p>
           <button
+            type="button"
             onClick={onClose}
-            className="bg-[#9CA3AF] hover:bg-gray-500 text-white px-6 py-2.5 rounded-full font-medium text-xs transition-colors cursor-pointer shrink-0"
+            className="w-full sm:w-auto bg-[#9CA3AF] hover:bg-gray-500 text-white px-6 py-2.5 rounded-full font-medium text-xs transition-colors cursor-pointer shrink-0"
           >
             Close Window
           </button>

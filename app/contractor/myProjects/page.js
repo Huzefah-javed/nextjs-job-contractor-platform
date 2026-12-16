@@ -60,33 +60,38 @@ export default function MyProjectsPage() {
   };
 
   return (
-    <div className="font-sans p-6 max-w-6xl mx-auto space-y-6">
+    <div className="font-sans p-4 sm:p-6 max-w-6xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="border-b border-gray-100 pb-5 mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">My Projects</h1>
-        <p className="text-xs text-gray-500 mt-1">
+      <div className="border-b border-gray-100 pb-4 sm:pb-5 mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+          My Projects
+        </h1>
+        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
           Manage your hired projects, track milestones, and update your clients.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        {filters.map((filter) => (
-          <button
-            key={filter.value}
-            onClick={() => setCurrentFilter(filter.value)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
-              currentFilter === filter.value
-                ? "bg-[#16A34A] text-white shadow-sm"
-                : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
-            }`}
-          >
-            {filter.label}
-          </button>
-        ))}
-        <div className="bg-[#16A34A]/10 border border-[#16A34A]/20 rounded-lg px-3 py-2.5 mb-6 flex items-center gap-2 transition-all mt-6 w-full md:w-auto md:mt-0">
-          <Info className="text-[#16A34A] shrink-0" size={16} />
-          <p className="text-xs font-medium text-green-800">
+      <div className="space-y-3 mb-4 sm:mb-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {filters.map((filter) => (
+            <button
+              key={filter.value}
+              onClick={() => setCurrentFilter(filter.value)}
+              className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                currentFilter === filter.value
+                  ? "bg-[#16A34A] text-white shadow-sm"
+                  : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-[#16A34A]/10 border border-[#16A34A]/20 rounded-xl px-3.5 py-2.5 flex items-start sm:items-center gap-2.5 transition-all w-full">
+          <Info className="text-[#16A34A] shrink-0 mt-0.5 sm:mt-0" size={16} />
+          <p className="text-xs font-medium text-green-800 leading-relaxed">
             {filterDescriptions[currentFilter] ||
               "View and manage your projects."}
           </p>
@@ -99,12 +104,12 @@ export default function MyProjectsPage() {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="bg-white rounded-[24px] p-6 h-40 animate-pulse border border-gray-100 shadow-sm"
+              className="bg-white rounded-2xl sm:rounded-[24px] p-4 sm:p-6 h-40 animate-pulse border border-gray-100 shadow-sm"
             />
           ))}
         </div>
       ) : escrows.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-[24px] p-10 text-center text-sm font-medium text-gray-500 shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-2xl sm:rounded-[24px] p-6 sm:p-10 text-center text-sm font-medium text-gray-500 shadow-sm">
           No projects found for this phase.
         </div>
       ) : (
@@ -150,15 +155,15 @@ export default function MyProjectsPage() {
             return (
               <div
                 key={item._id}
-                className="bg-white border border-gray-200 rounded-[24px] p-6 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col gap-6"
+                className="bg-white border border-gray-200 rounded-2xl sm:rounded-[24px] p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col gap-4 sm:gap-6"
               >
                 {/* Top Section: Title & Budget Badge */}
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                  <div>
-                    <h3 className="text-xl font-semibold text-[#16A34A]">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-lg sm:text-xl font-semibold text-[#16A34A] break-words leading-snug">
                       {projectInfo.projectTitle || "Untitled Project"}
                     </h3>
-                    <p className="text-gray-500 text-sm mt-1">
+                    <p className="text-gray-500 text-xs sm:text-sm mt-1 leading-relaxed">
                       Category: {projectInfo.projectCategory || "N/A"} •
                       Duration:{" "}
                       {milestones.reduce(
@@ -168,7 +173,7 @@ export default function MyProjectsPage() {
                     </p>
                   </div>
 
-                  <div className="bg-[#16A34A] text-white px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap shadow-sm">
+                  <div className="self-start md:self-auto shrink-0 bg-[#16A34A] text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shadow-sm">
                     $
                     {milestones.reduce(
                       (acc, elem) => (acc += elem.amount),
@@ -181,10 +186,10 @@ export default function MyProjectsPage() {
                 {/* Middle Section: Progress Bar */}
                 {currentFilter !== "escrowPending" && totalCount > 0 && (
                   <div className="w-full">
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2.5">
+                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 sm:mb-2.5">
                       {progressLabel}
                     </p>
-                    <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+                    <div className="w-full bg-gray-200 h-2.5 sm:h-3 rounded-full overflow-hidden">
                       <div
                         className="bg-[#16A34A] h-full rounded-full transition-all duration-500 ease-in-out"
                         style={{ width: `${progressPercentage}%` }}
@@ -194,11 +199,11 @@ export default function MyProjectsPage() {
                 )}
 
                 {/* Bottom Section: Action Buttons */}
-                <div className="flex items-center gap-3 mt-1">
+                <div className="flex flex-wrap items-center gap-3 mt-1">
                   {currentFilter === "escrowPending" && (
                     <button
                       onClick={() => setShowEscrowModalwithId(item.project._id)}
-                      className="bg-[#16A34A] hover:bg-green-700 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-colors cursor-pointer shadow-sm"
+                      className="w-full sm:w-auto min-h-[42px] bg-[#16A34A] hover:bg-green-700 text-white px-5 sm:px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm transition-colors cursor-pointer shadow-sm"
                     >
                       View Escrow status
                     </button>
@@ -213,7 +218,7 @@ export default function MyProjectsPage() {
                           contractorEmail: item.contractor?.email,
                         })
                       }
-                      className="bg-[#16A34A] hover:bg-green-700 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-colors cursor-pointer shadow-sm"
+                      className="w-full sm:w-auto min-h-[42px] bg-[#16A34A] hover:bg-green-700 text-white px-5 sm:px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm transition-colors cursor-pointer shadow-sm"
                     >
                       Update Progress
                     </button>
@@ -228,20 +233,20 @@ export default function MyProjectsPage() {
                           proposalInfo.estimatedDuration,
                         )
                       }
-                      className="bg-[#16A34A] hover:bg-green-700 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-colors cursor-pointer shadow-sm"
+                      className="w-full sm:w-auto min-h-[42px] bg-[#16A34A] hover:bg-green-700 text-white px-5 sm:px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm transition-colors cursor-pointer shadow-sm"
                     >
                       Setup Milestone
                     </button>
                   )}
 
                   {currentFilter === "hiredAwaitingEscrowFulfillment" && (
-                    <button className="bg-[#16A34A] hover:bg-green-700 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-colors cursor-pointer shadow-sm">
+                    <button className="w-full sm:w-auto min-h-[42px] bg-[#16A34A] hover:bg-green-700 text-white px-5 sm:px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm transition-colors cursor-pointer shadow-sm">
                       Escrow status
                     </button>
                   )}
 
                   {currentFilter === "completed" && (
-                    <button className="bg-gray-100 text-gray-400 px-6 py-2.5 rounded-full font-medium text-sm cursor-not-allowed">
+                    <button className="w-full sm:w-auto min-h-[42px] bg-gray-100 text-gray-400 px-5 sm:px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm cursor-not-allowed">
                       Project Closed
                     </button>
                   )}

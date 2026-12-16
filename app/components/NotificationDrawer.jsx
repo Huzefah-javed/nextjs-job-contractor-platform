@@ -5,6 +5,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "@/serverActions/notificationActions";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function NotificationDrawer({ setIsOpen }) {
@@ -94,6 +95,14 @@ export default function NotificationDrawer({ setIsOpen }) {
       >
         <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3.5">
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close notifications"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors hover:border-[#22C55E]/50 hover:bg-[#22C55E]/10 hover:text-[#22C55E] lg:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
             <h2 className="text-sm font-semibold tracking-tight">
               Notifications
             </h2>

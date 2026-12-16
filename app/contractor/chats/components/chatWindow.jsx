@@ -12,11 +12,16 @@ import {
   MessageOfferAcceptAction,
   MessageOfferDeclineAction,
 } from "@/serverActions/messagesAction";
-import { Check, Loader2, PlusCircle, Send } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { ArrowLeft, Check, Loader2, PlusCircle, Send } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
-export default function ChatWindow({ active, setMessages, messages }) {
+export default function ChatWindow({
+  active,
+  setMessages,
+  messages,
+  setActive,
+}) {
   const [inputText, setInputText] = useState("");
   const [projectMilestoneModalStatus, setProjectMilestoneModalStatus] =
     useState(false);
@@ -167,34 +172,64 @@ export default function ChatWindow({ active, setMessages, messages }) {
     }
   };
 
+  const chatContainerRef = useRef(null);
+
+  useEffect(() => {
+    const container = chatContainerRef.current;
+
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages]);
+
   return (
-    <div className="flex-2 border border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex flex-col justify-between relative">
+    <div className="relative flex h-full w-full min-w-0 flex-3 flex-col justify-between rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-sm">
       {loading && <LoadingSpinner />}
-      <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-        <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex justify-center items-center">
-          {active?.userName?.slice(0, 1)}
+
+      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <button
+          type="button"
+          onClick={() => setActive({})}
+          aria-label="Back to conversations"
+          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:border-emerald-500/40 hover:bg-emerald-50 hover:text-emerald-700 lg:hidden"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700">
+          {active?.clientName?.slice(0, 1)?.toUpperCase() ||
+            active?.userName?.slice(0, 1)?.toUpperCase() ||
+            "C"}
         </div>
-        <div>
-          <h2 className="text-sm font-bold text-slate-800 leading-tight">
+
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm leading-tight font-bold text-slate-800">
             {active?.clientName}
           </h2>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
             {active?.status}
           </span>
         </div>
       </div>
 
-      <div className="flex-1 py-6 overflow-y-auto space-y-5">
-        <div className=" flex justify-center py-2 pointer-events-none">
+      <div
+        ref={chatContainerRef}
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto py-6"
+      >
+        <div className="pointer-events-none flex justify-center py-2">
           <button
             type="button"
             onClick={handleLoadMoreMessages}
             disabled={isLoadingMore}
-            className="pointer-events-auto bg-white hover:bg-gray-50 disabled:opacity-60 text-gray-700 border border-gray-200 px-5 py-2 rounded-full text-xs font-semibold shadow-sm hover:shadow transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-2"
+            className="pointer-events-auto flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:shadow disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoadingMore ? "Loading messages..." : "Load more messages"}
           </button>
         </div>
+
         {messages &&
           messages?.map((msg) => {
             const isMe = msg.senderId === active.contractorId;
@@ -205,9 +240,9 @@ export default function ChatWindow({ active, setMessages, messages }) {
                 className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
                 {msg.messageType === "offer" ? (
-                  <div className="max-w-[85%] sm:max-w-[70%] bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+                  <div className="max-w-[85%] space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs sm:max-w-[70%]">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-full">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-600 uppercase">
                         Custom Offer
                       </span>
                       <span className="text-xs font-bold text-slate-900">
@@ -222,15 +257,15 @@ export default function ChatWindow({ active, setMessages, messages }) {
                     </div>
 
                     <div className="space-y-2.5">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                         Milestones ({msg.offerMessage?.length || 0})
                       </span>
                       {msg.offerMessage?.map((milestone, idx) => (
                         <div
                           key={idx}
-                          className="bg-slate-50/80 border border-slate-100 rounded-xl p-3 space-y-1.5"
+                          className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3"
                         >
-                          <div className="flex justify-between items-center text-xs font-bold text-slate-800">
+                          <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                             <span>
                               {idx + 1}. {milestone.title.split("-")[0]}
                             </span>
@@ -238,7 +273,7 @@ export default function ChatWindow({ active, setMessages, messages }) {
                               ${parseFloat(milestone.amount).toLocaleString()}
                             </span>
                           </div>
-                          <div className="flex justify-between items-center text-[11px] text-slate-500 font-medium">
+                          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
                             <span>Duration:</span>
                             <span>
                               {milestone.weeks || milestone.deadline} Weeks
@@ -248,27 +283,27 @@ export default function ChatWindow({ active, setMessages, messages }) {
                       ))}
                     </div>
 
-                    <div className="pt-1 flex items-center justify-between">
+                    <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-slate-400 font-medium">
+                        <span className="text-[10px] font-medium text-slate-400">
                           {msg.timestamp}
                         </span>
                         {isMe && (
                           <span>
                             {msg.isSending ? (
-                              <Loader2 className="w-3 h-3 text-slate-400 animate-spin" />
+                              <Loader2 className="h-3 w-3 animate-spin text-slate-400" />
                             ) : (
-                              <Check className="w-3 h-3 text-emerald-600" />
+                              <Check className="h-3 w-3 text-emerald-600" />
                             )}
                           </span>
                         )}
                       </div>
                       {msg.offerStatus === "decline" ? (
-                        <div className="px-3.5 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 rounded-xl border border-red-100 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-600">
                           <span>Offer Declined</span>
                         </div>
                       ) : msg.offerStatus === "accepted" ? (
-                        <div className="px-3.5 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 rounded-xl border border-emerald-100 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
                           <span>Offer Accepted</span>
                         </div>
                       ) : (
@@ -280,13 +315,13 @@ export default function ChatWindow({ active, setMessages, messages }) {
                                 handleDeclineOffer &&
                                 handleDeclineOffer(msg._id, msg.senderId)
                               }
-                              className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                              className="cursor-pointer rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-600 shadow-2xs transition-all hover:bg-slate-200"
                             >
                               Decline
                             </button>
                             <button
                               type="button"
-                              className="px-4 py-2 bg-[#11b017] hover:bg-[#0ea013] text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                              className="cursor-pointer rounded-xl bg-[#11b017] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-[#0ea013]"
                               onClick={() =>
                                 handleAcceptOffer(
                                   msg.offerMessage,
@@ -307,15 +342,15 @@ export default function ChatWindow({ active, setMessages, messages }) {
                   </div>
                 ) : (
                   <div
-                    className={`max-w-[75%] p-4 rounded-2xl text-xs leading-relaxed ${
+                    className={`max-w-[75%] rounded-2xl p-4 text-xs leading-relaxed ${
                       isMe
-                        ? "bg-[#11b017] text-white rounded-br-xs font-normal"
-                        : "bg-slate-100/80 text-slate-700 rounded-bl-xs font-normal"
+                        ? "rounded-br-xs bg-[#11b017] font-normal text-white"
+                        : "rounded-bl-xs bg-slate-100/80 font-normal text-slate-700"
                     }`}
                   >
                     <p>{msg.message}</p>
                     <div
-                      className={`flex items-center justify-end gap-1.5 text-[10px] mt-2 font-medium ${
+                      className={`mt-2 flex items-center justify-end gap-1.5 text-[10px] font-medium ${
                         isMe ? "text-emerald-100/80" : "text-slate-400"
                       }`}
                     >
@@ -323,9 +358,9 @@ export default function ChatWindow({ active, setMessages, messages }) {
                       {isMe && (
                         <span>
                           {msg.isSending ? (
-                            <Loader2 className="w-3 h-3 text-emerald-100 animate-spin" />
+                            <Loader2 className="h-3 w-3 animate-spin text-emerald-100" />
                           ) : (
-                            <Check className="w-3 h-3 text-white" />
+                            <Check className="h-3 w-3 text-white" />
                           )}
                         </span>
                       )}
@@ -340,7 +375,7 @@ export default function ChatWindow({ active, setMessages, messages }) {
       <form onSubmit={handleSend} className="flex items-center gap-2 pt-2">
         <button
           type="button"
-          className="flex items-center gap-1.5 px-4 py-3.5 bg-green-50 hover:bg-green-100 text-[#16A34A] border border-green-200/80 rounded-2xl text-xs font-bold transition-all shadow-2xs shrink-0 cursor-pointer"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-green-200/80 bg-green-50 px-4 py-3.5 text-xs font-bold text-[#16A34A] shadow-2xs transition-all hover:bg-green-100"
           title="Create a Custom Offer"
           onClick={() => setProjectMilestoneModalStatus(true)}
         >
@@ -348,19 +383,19 @@ export default function ChatWindow({ active, setMessages, messages }) {
           <span className="hidden sm:inline">Create Offer</span>
         </button>
 
-        <div className="flex-1 relative flex items-center">
+        <div className="relative flex flex-1 items-center">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Type your message..."
-            className="w-full py-3.5 pl-5 pr-12 text-xs bg-white border border-slate-200 rounded-2xl focus:outline-none focus:border-slate-300 text-slate-700 placeholder:text-slate-400 shadow-2xs"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pr-12 pl-5 text-xs text-slate-700 shadow-2xs placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
-          className="px-6 py-3.5 bg-[#16A34A] hover:bg-green-700 text-white rounded-2xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer shrink-0"
+          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-[#16A34A] px-6 py-3.5 text-xs font-bold text-white shadow-2xs transition-all hover:bg-green-700"
         >
           <span>Send</span>
           <Send size={14} className="hidden sm:inline" />

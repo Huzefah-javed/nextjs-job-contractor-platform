@@ -188,45 +188,49 @@ export default function MessagesPage() {
   }, [chaIdQuery]);
 
   return (
-    <div className="w-full mx-auto p-6 md:p-5 font-sans space-y-6 bg-slate-50/30 h-[80%] relative">
+    <div className="w-full mx-auto p-3 sm:p-5 md:p-6 font-sans space-y-3 sm:space-y-5 bg-slate-50/30 min-h-screen lg:min-h-[80%] relative flex flex-col">
       {loading && <LoadingSpinner />}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Messages
           </h1>
-          <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mt-1">
-            YOU HAVE 6 UNREAD MESSAGES.
-          </p>
+        </div>
+      </div>
+      {/* WhatsApp-Style Split Container */}
+      <div className="flex h-[calc(100vh-9rem)] min-h-[520px] w-full flex-row items-stretch gap-3 overflow-hidden">
+        {/* Sidebar Pane: Full-screen on mobile when no chat active; left column on lg+ */}
+        <div
+          className={`${
+            active?.chatId ? "hidden lg:flex" : "flex"
+          } h-full w-full flex-1`}
+        >
+          <ChatSidebar
+            conversations={conversations}
+            setConversations={setConversations}
+            activeId={active.chatId}
+            setActive={setActive}
+          />
         </div>
 
-        <button
-          type="button"
-          className="px-6 py-2.5 bg-[#11b017] hover:bg-[#0ea013] text-white font-bold text-xs rounded-2xl transition-all shadow-sm"
+        <div
+          className={`${
+            active.chatId ? "flex justify-start" : "hidden lg:flex"
+          } h-full min-w-0 flex-3`}
         >
-          Open Inbox
-        </button>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-3 w-full min-h-screen max-h-screen">
-        <ChatSidebar
-          conversations={conversations}
-          setConversations={setConversations}
-          activeId={active.chatId}
-          setActive={setActive}
-        />
-
-        {!active.chatId ? (
-          <div className="flex-2 text-slate-400 border flex justify-center items-center border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex-col relative">
-            Open chat to message
-          </div>
-        ) : (
-          <ChatWindow
-            active={active}
-            setMessages={setMessages}
-            messages={messages}
-          />
-        )}
+          {!active.chatId ? (
+            <div className="hidden lg:flex flex-1 min-w-0 text-slate-400 text-sm font-medium border justify-center items-center border-slate-200/80 rounded-[2rem] bg-white p-6 shadow-sm flex-col relative">
+              Open chat to message
+            </div>
+          ) : (
+            <ChatWindow
+              active={active}
+              setMessages={setMessages}
+              messages={messages}
+              setActive={setActive}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

@@ -70,7 +70,81 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
   return (
     <div className="space-y-4">
       {isPending && <LoadingSpinner />}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+
+      {/* Mobile Card View (< md) */}
+      <div className="space-y-3.5 md:hidden">
+        {proposals.map((proposal) => {
+          const isApproved =
+            proposal.status.toLowerCase() === "approved" ||
+            proposal.status.toLowerCase() === "accepted";
+          const isRejected = proposal.status.toLowerCase() === "rejected";
+
+          return (
+            <div
+              key={proposal.id}
+              className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm space-y-3.5"
+            >
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-gray-900 break-words leading-snug">
+                  {proposal.contractorName}
+                </div>
+                <div className="text-[11px] text-gray-400 break-all mt-0.5">
+                  {proposal.contractorEmail}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2.5 border-t border-gray-100 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Proposed Budget
+                  </span>
+                  <span className="font-bold text-gray-800 mt-0.5 block">
+                    ${proposal.proposedBudget?.toLocaleString()}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Duration
+                  </span>
+                  <span className="text-gray-600 font-medium mt-0.5 block">
+                    {proposal.estimatedDuration}
+                  </span>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                    Submitted Date
+                  </span>
+                  <span className="text-gray-500 mt-0.5 block">
+                    {proposal.createdAt}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center gap-2 pt-2.5 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => handleView(proposal)}
+                  className="flex-1 min-h-[38px] px-3.5 py-2 rounded-xl border border-gray-200 text-gray-700 font-semibold hover:bg-gray-100 transition-all text-xs cursor-pointer"
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleChatCreation(proposal.contractorId, proposal.id)
+                  }
+                  className="flex-1 min-h-[38px] px-3.5 py-2 rounded-xl border bg-green-600 border-green-200 text-white font-semibold hover:bg-green-800 transition-all text-xs cursor-pointer"
+                >
+                  Discuss &amp; Hire
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (md+) */}
+      <div className="hidden md:block bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -121,7 +195,7 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
                         <button
                           type="button"
                           onClick={() => handleView(proposal)}
-                          className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 font-semibold hover:bg-gray-100 transition-all text-xs"
+                          className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 font-semibold hover:bg-gray-100 transition-all text-xs cursor-pointer"
                         >
                           View
                         </button>
@@ -133,9 +207,9 @@ export default function ProposalListInteractive({ initialProposals, jobId }) {
                               proposal.id,
                             )
                           }
-                          className="px-3 py-1.5 rounded-lg border bg-green-600 border-green-200 text-white font-semibold hover:bg-green-800 transition-all text-xs"
+                          className="px-3 py-1.5 rounded-lg border bg-green-600 border-green-200 text-white font-semibold hover:bg-green-800 transition-all text-xs cursor-pointer"
                         >
-                          Discuss & Hire
+                          Discuss &amp; Hire
                         </button>
                       </div>
                     </td>

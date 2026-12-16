@@ -59,33 +59,35 @@ export default async function JobProposalsPage({ params }) {
   });
 
   return (
-    <div className="w-full max-w-7xl mx-auto p-6 space-y-6 font-sans min-h-screen bg-gray-50/50">
-      <div className="flex items-center gap-2 text-xs font-semibold text-gray-500">
+    <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 space-y-5 sm:space-y-6 font-sans min-h-screen bg-gray-50/50">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold text-gray-500 min-w-0">
         <Link
           href="/client/approved-jobs"
-          className="hover:text-[#16A34A] transition-colors"
+          className="hover:text-[#16A34A] transition-colors shrink-0"
         >
           Approved Jobs
         </Link>
-        <span>/</span>
-        <span className="text-gray-900 truncate max-w-xs">{job.title}</span>
-        <span>/</span>
-        <span className="text-[#16A34A]">Proposals</span>
+        <span className="shrink-0">/</span>
+        <span className="text-gray-900 truncate max-w-[140px] sm:max-w-xs">
+          {job.title}
+        </span>
+        <span className="shrink-0">/</span>
+        <span className="text-[#16A34A] shrink-0">Proposals</span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-green-50 text-[#16A34A] border border-green-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5 sm:pb-6 bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-green-50 text-[#16A34A] border border-green-200 shrink-0">
               Job Status: {job.status}
             </span>
-            <span className="text-xs text-gray-400 font-medium">
+            <span className="text-xs text-gray-400 font-medium break-all sm:break-normal">
               ID: {job.id}
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900 mt-2.5">
-            Applicants for "{job.title}"
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mt-2.5 break-words leading-snug">
+            Applicants for &quot;{job.title}&quot;
           </h1>
           <p className="text-xs text-gray-500 mt-1 max-w-2xl leading-relaxed">
             Review detailed proposals from contractors. Read cover letters,
@@ -94,12 +96,12 @@ export default async function JobProposalsPage({ params }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <div className="bg-gray-50 border border-gray-100 px-5 py-3 rounded-2xl text-right shadow-inner">
+        <div className="flex items-center gap-3 flex-shrink-0 w-full sm:w-auto">
+          <div className="w-full sm:w-auto bg-gray-50 border border-gray-100 px-4 sm:px-5 py-3 rounded-2xl text-left sm:text-right shadow-inner flex sm:block items-center justify-between">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
               Total Proposals
             </p>
-            <p className="font-extrabold text-[#16A34A] text-2xl mt-0.5">
+            <p className="font-extrabold text-[#16A34A] text-xl sm:text-2xl sm:mt-0.5">
               {proposals.length}
             </p>
           </div>
