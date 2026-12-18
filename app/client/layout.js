@@ -22,9 +22,10 @@ export default function ClientLayout({ children }) {
       socket.emit("joinAllRooms", { userId: res.id });
     }
     socket.on("connect", () => {
+      console.log("connected to sockets")
       joinRooms();
     });
-
+    
     if (socket.disconnected) {
       socket.connect();
     } else {

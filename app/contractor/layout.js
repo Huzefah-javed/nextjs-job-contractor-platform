@@ -32,6 +32,8 @@ export default function ContractorLayout({ children }) {
     } else {
       joinRooms();
     }
+
+    socket.on("connect_error", (e) => console.log("ERR", e.message));
     return () => {
       if (socket.connected) {
         socket.disconnect();
