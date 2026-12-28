@@ -103,6 +103,7 @@ export default function ChatWindow({
       const response = await MessageOfferDeclineAction(msgId, senderId);
       if (response.success) {
         socket.emit("offerAction", {
+          roomId:active.roomId,
           chatId: active.chatId,
           msgId,
           action: "decline",
@@ -139,6 +140,7 @@ export default function ChatWindow({
         }),
       ]);
       socket.emit("offerAction", {
+        roomId: active.roomId,
         chatId: active.chatId,
         msgId,
         action: "accepted",

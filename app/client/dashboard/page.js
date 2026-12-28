@@ -1,7 +1,30 @@
-export default function ContractorDashboard() {
+import { getUserProjectEscrowStats } from "@/serverActions/clientDashboard";
 
+export const revalidate = 600;
 
+export default async function ContractorDashboard() {
+  const result = await getUserProjectEscrowStats();
+  console.log(result);
+  if (!result.success) {
     return (
+      <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800 flex justify-center items-start">
+        <div
+          role="alert"
+          className="w-full min-w-0 bg-red-50 border border-red-200 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <span className="mt-0.5 sm:mt-0 w-2.5 h-2.5 rounded-full bg-red-500 shrink-0" />
+            <p className="text-xs sm:text-sm font-medium text-red-700 break-words leading-relaxed">
+              {result.message ||
+                `Something went wrong — could not load data. Please try again or reload the screen`}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const data = result.data;
+  return (
     <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800">
       <div>
         <h1 className="text-3xl font-bold text-gray-300">
@@ -14,28 +37,36 @@ export default function ContractorDashboard() {
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Active Projects
           </div>
-          <div className="text-lg font-bold text-gray-800">4</div>
+          <div className="text-lg font-bold text-gray-800">
+            {data?.activeProjects?.length || "N/A"}
+          </div>
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Proposals Received
           </div>
-          <div className="text-lg font-bold text-gray-800">18</div>
+          <div className="text-lg font-bold text-gray-800">
+            {data.totalProposal || "N/A"}
+          </div>
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Funds in Escrow
           </div>
-          <div className="text-lg font-bold text-gray-800">$42,800</div>
+          <div className="text-lg font-bold text-gray-800">
+            {data?.currentAmountInEscrow || "N/A"}
+          </div>
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Total Spent
           </div>
-          <div className="text-lg font-bold text-gray-800">$126,400</div>
+          <div className="text-lg font-bold text-gray-800">
+            {data.totalAmountSpent || "N/A"}
+          </div>
         </div>
       </div>
 
@@ -55,82 +86,20 @@ export default function ContractorDashboard() {
         </h2>
 
         <div className="divide-y divide-gray-100">
-          <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#22C55E]">
-                Office Buildout – San Francisco
-              </h3>
-              <p className="text-xs font-semibold text-gray-400">
-                Milestone 1 under review
-              </p>
-            </div>
-            <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
-              $8,500 in escrow
-            </span>
-          </div>
-
-          <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#22C55E]">
-                Warehouse Expansion – Sacramento
-              </h3>
-              <p className="text-xs font-semibold text-gray-400">
-                Awaiting contractor proposal
-              </p>
-            </div>
-            <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
-              5 proposals received
-            </span>
-          </div>
-
-          <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#22C55E]">
-                Restaurant Renovation – Los Angeles
-              </h3>
-              <p className="text-xs font-semibold text-gray-400">
-                Work in progress
-              </p>
-            </div>
-            <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
-              $12,000 released
-            </span>
-          </div>
+          {data?.activeProjects &&
+            data?.activeProjects.map((project) => (
+              <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-[#22C55E]">
+                    {project.projectTitle}
+                  </h3>
+                </div>
+                <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
+                  {project.proposalCount} proposal received
+                </span>
+              </div>
+            ))}
         </div>
-      </div>
-
-      <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-5">
-          Recent Activity
-        </h2>
-
-        <ul className="space-y-3.5 text-xs font-semibold text-gray-500">
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>
-              You approved milestone for{" "}
-              <span className="text-[#22C55E]">“Retail Interior Upgrade”</span>
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>
-              3 new proposals received for{" "}
-              <span className="text-[#22C55E]">“Warehouse Expansion”</span>
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>
-              Escrow funded for{" "}
-              <span className="text-[#22C55E]">“Office Buildout”</span>
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>Message received from Daniel Brooks</span>
-          </li>
-        </ul>
       </div>
     </div>
   );

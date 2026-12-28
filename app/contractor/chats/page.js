@@ -112,7 +112,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     const handleOffer = ({ chatId, msgId, action }) => {
-      console.log(chatId === active.chatId, chatId, active.chatId);
+      // console.log({ chatId, msgId, action });
       if (chatId === active.chatId) {
         setMessages((prev) =>
           prev.map((msg) =>
@@ -124,7 +124,7 @@ export default function MessagesPage() {
     socket.on("offerAction", handleOffer);
 
     return () => socket.off("offerAction", handleOffer);
-  }, [active]);
+  }, [active, messages]);
 
   useEffect(() => {
     async function fetchData() {

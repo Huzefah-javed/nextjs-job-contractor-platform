@@ -1,8 +1,27 @@
-"use client";
+import { getContractorProjectEscrowStats } from "@/serverActions/contractorDashboard";
 
-import React from "react";
-
-export default function ContractorDashboardJohn() {
+export default async function ContractorDashboardJohn() {
+  const result = await getContractorProjectEscrowStats();
+  // console.log(res);
+  if (!result.success) {
+    return (
+      <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800 flex justify-center items-start">
+        <div
+          role="alert"
+          className="w-full min-w-0 bg-red-50 border border-red-200 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <span className="mt-0.5 sm:mt-0 w-2.5 h-2.5 rounded-full bg-red-500 shrink-0" />
+            <p className="text-xs sm:text-sm font-medium text-red-700 break-words leading-relaxed">
+              {result.message ||
+                `Something went wrong — could not load data. Please try again or reload the screen`}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const data = result.data;
   return (
     <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800">
       {/* Header */}
@@ -11,33 +30,32 @@ export default function ContractorDashboardJohn() {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Active Projects
           </div>
-          <div className="text-lg font-bold text-gray-800">3</div>
-        </div>
-
-        <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
-          <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
-            Pending Proposals
+          <div className="text-lg font-bold text-gray-800">
+            {data?.projects?.length}
           </div>
-          <div className="text-lg font-bold text-gray-800">5</div>
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Escrow Balance
           </div>
-          <div className="text-lg font-bold text-gray-800">$4,250</div>
+          <div className="text-lg font-bold text-gray-800">
+            ${data?.currentAmountInEscrow}
+          </div>
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
           <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
             Total Earnings
           </div>
-          <div className="text-lg font-bold text-gray-800">$18,900</div>
+          <div className="text-lg font-bold text-gray-800">
+            ${data.totalAmountSpent}
+          </div>
         </div>
       </div>
 
@@ -59,66 +77,20 @@ export default function ContractorDashboardJohn() {
         </h2>
 
         <div className="divide-y divide-gray-100">
-          {/* Project 1 */}
-          <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#22C55E]">
-                Commercial Renovation – Los Angeles
-              </h3>
-              <p className="text-xs font-semibold text-gray-400">
-                Milestone 2 in progress
-              </p>
-            </div>
-            <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
-              $2,500 in escrow
-            </span>
-          </div>
-
-          {/* Project 2 */}
-          <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#22C55E]">
-                Electrical Installation – San Diego
-              </h3>
-              <p className="text-xs font-semibold text-gray-400">
-                Awaiting client approval
-              </p>
-            </div>
-            <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
-              $1,200 pending
-            </span>
-          </div>
+          {data.projects &&
+            data.projects.map((project) => (
+              <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-[#22C55E]">
+                    {project.projectTitle}
+                  </h3>
+                </div>
+                <span className="inline-block px-5 py-2 bg-[#22C55E] text-white rounded-full text-xs font-bold text-center sm:min-w-[160px]">
+                  ${project.totalMoney}
+                </span>
+              </div>
+            ))}
         </div>
-      </div>
-
-      {/* Recent Activity Section */}
-      <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-5">
-          Recent Activity
-        </h2>
-
-        <ul className="space-y-3.5 text-xs font-semibold text-gray-500">
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>
-              Proposal submitted for{" "}
-              <span className="text-[#22C55E]">
-                “Warehouse Buildout Project”
-              </span>
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>
-              Milestone approved for{" "}
-              <span className="text-[#22C55E]">“Office Interior Upgrade”</span>
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="text-gray-400 flex-shrink-0">✓</span>
-            <span>New message from Prime Construction Group</span>
-          </li>
-        </ul>
       </div>
     </div>
   );

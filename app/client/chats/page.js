@@ -73,6 +73,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     const handleOfferAction = ({ chatId, msgId, action }) => {
+      console.log({ chatId, msgId, action });
       if (chatId === active.chatId) {
         setMessages((prev) =>
           prev.map((msg) =>
@@ -85,7 +86,7 @@ export default function MessagesPage() {
 
     socket.on("offerAction", handleOfferAction);
     return () => socket.off("offerAction", handleOfferAction);
-  }, [active]);
+  }, [active, messages]);
 
   useEffect(() => {
     const handleOnlineDetected = (roomId) => {
