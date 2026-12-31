@@ -1,5 +1,5 @@
 import React from "react";
-import EscrowSummaryStats from "./components/EscrowSummaryStats";
+import EscrowSummaryStats from "../../components/EscrowSummaryStats";
 import EscrowProjectCard from "./components/escrowProjectCard";
 import { getPendingEscrowProjectsAction } from "@/serverActions/adminEscrowPendings";
 import { getEscrowSummaryStats } from "@/serverActions/getEscrowStats";

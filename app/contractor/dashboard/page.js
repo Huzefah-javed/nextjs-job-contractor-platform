@@ -1,8 +1,9 @@
 import { getContractorProjectEscrowStats } from "@/serverActions/contractorDashboard";
 
+export const revalidate = 600;
+
 export default async function ContractorDashboardJohn() {
   const result = await getContractorProjectEscrowStats();
-  // console.log(res);
   if (!result.success) {
     return (
       <div className="space-y-6 p-8 bg-[#FAFAFA] min-h-screen font-sans text-gray-800 flex justify-center items-start">
