@@ -1,5 +1,6 @@
 "use server";
 
+import { dbConnect } from "@/config/db.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { Escrow } from "@/schemas/escrow.schema";
 import { ProjectPost } from "@/schemas/project.schema";
@@ -13,94 +14,95 @@ export async function getContractorProjectEscrowStats() {
     return { success: false, message: "you are not approved by admin" };
 
   const userObjectId = new mongoose.Types.ObjectId(res.id);
-  //   try {
-  const [res1, res2] = await Promise.all([
-    await Escrow.aggregate([
-      {
-        $match: {
-          contractorId: userObjectId,
-          isProjectCompleted: false,
+  try {
+    await dbConnect();
+    const [res1, res2] = await Promise.all([
+      await Escrow.aggregate([
+        {
+          $match: {
+            contractorId: userObjectId,
+            isProjectCompleted: false,
+          },
         },
-      },
-      {
-        $lookup: {
-          from: "projectposts",
-          localField: "_id",
-          foreignField: "escrowId",
-          as: "projects",
-          pipeline: [{ $project: { projectTitle: 1 } }],
+        {
+          $lookup: {
+            from: "projectposts",
+            localField: "_id",
+            foreignField: "escrowId",
+            as: "projects",
+            pipeline: [{ $project: { projectTitle: 1 } }],
+          },
         },
-      },
-      { $unwind: "$projects" },
-      {
-        $project: {
-          projectTitle: "$projects.projectTitle",
-          totalMoney: { $sum: "$milestones.amount" },
+        { $unwind: "$projects" },
+        {
+          $project: {
+            projectTitle: "$projects.projectTitle",
+            totalMoney: { $sum: "$milestones.amount" },
+          },
         },
-      },
-    ]),
-    await Escrow.aggregate([
-      {
-        $facet: {
-          currentAmountInEscrow: [
-            {
-              $match: {
-                contractorId: userObjectId,
-                isProjectCompleted: false,
+      ]),
+      await Escrow.aggregate([
+        {
+          $facet: {
+            currentAmountInEscrow: [
+              {
+                $match: {
+                  contractorId: userObjectId,
+                  isProjectCompleted: false,
+                },
               },
-            },
-            { $unwind: "$milestones" },
-            {
-              $group: {
-                _id: "$contractorId",
-                totalAmount: {
-                  $sum: {
-                    $cond: [
-                      { $ne: ["$milestones.status", "completedWithPayment"] },
-                      "$milestones.amount",
-                      0,
-                    ],
+              { $unwind: "$milestones" },
+              {
+                $group: {
+                  _id: "$contractorId",
+                  totalAmount: {
+                    $sum: {
+                      $cond: [
+                        { $ne: ["$milestones.status", "completedWithPayment"] },
+                        "$milestones.amount",
+                        0,
+                      ],
+                    },
                   },
                 },
               },
-            },
-          ],
-          totalAmountSpent: [
-            {
-              $match: { contractorId: userObjectId },
-            },
-            { $unwind: "$milestones" },
-            {
-              $group: {
-                _id: "$contractorId",
-                totalAmount: { $sum: "$milestones.amount" },
+            ],
+            totalAmountSpent: [
+              {
+                $match: { contractorId: userObjectId },
               },
+              { $unwind: "$milestones" },
+              {
+                $group: {
+                  _id: "$contractorId",
+                  totalAmount: { $sum: "$milestones.amount" },
+                },
+              },
+            ],
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            currentAmountInEscrow: {
+              $ifNull: [{ $first: "$currentAmountInEscrow.totalAmount" }, 0],
             },
-          ],
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          currentAmountInEscrow: {
-            $ifNull: [{ $first: "$currentAmountInEscrow.totalAmount" }, 0],
-          },
-          totalAmountSpent: {
-            $ifNull: [{ $first: "$totalAmountSpent.totalAmount" }, 0],
+            totalAmountSpent: {
+              $ifNull: [{ $first: "$totalAmountSpent.totalAmount" }, 0],
+            },
           },
         },
-      },
-    ]),
-  ]);
-  // const totalProposal = res1.reduce(
-  //   (accum, elem) => (accum += elem.proposalCount),
-  //   0,
-  // );
-  return {
-    success: true,
-    data: { projects:res1, ...res2[0] },
-  };
-  //   } catch (error) {
-  //     return { success: false };
-  //   }
+      ]),
+    ]);
+    // const totalProposal = res1.reduce(
+    //   (accum, elem) => (accum += elem.proposalCount),
+    //   0,
+    // );
+    return {
+      success: true,
+      data: { projects: res1, ...res2[0] },
+    };
+  } catch (error) {
+    return { success: false };
+  }
 }

@@ -1,10 +1,12 @@
 "use server";
 
+import { dbConnect } from "@/config/db.config";
 import { Escrow } from "@/schemas/escrow.schema.js";
 import { ProjectPost } from "@/schemas/project.schema.js";
 import { users } from "@/schemas/user.schema.js";
 
 export async function adminDashboardStats() {
+  await dbConnect();
   const [res1, res2, res3] = await Promise.all([
     users.aggregate([
       {
@@ -57,7 +59,7 @@ export async function adminDashboardStats() {
           _id: 0,
           clientCount: 1,
           contractorCount: 1,
-          pendingUserCount:1
+          pendingUserCount: 1,
         },
       },
     ]),

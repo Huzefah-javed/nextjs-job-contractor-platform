@@ -14,6 +14,7 @@ export async function getUserProjectEscrowStats() {
 
   const userObjectId = new mongoose.Types.ObjectId(res.id);
   try {
+    await dbConnect();
     const [res1, res2] = await Promise.all([
       await ProjectPost.aggregate([
         {
