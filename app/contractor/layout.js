@@ -8,6 +8,8 @@ import { toast } from "react-toastify";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import NotificationDrawer from "../components/NotificationDrawer";
+import { sideBarDataAction } from "@/serverActions/sideMenuData";
+import { ca } from "zod/locales";
 
 export default function ContractorLayout({ children }) {
   const [msgCount, setMsgCount] = useState(0);
@@ -73,6 +75,17 @@ export default function ContractorLayout({ children }) {
     return () => {
       socket.off("notification", handleNotification);
     };
+  }, []);
+
+  useEffect(() => {
+    const call = async () => {
+      const result = await sideBarDataAction();
+      if (result.success) {
+        setNotificationCount(result.notificationCount);
+        setMsgCount(result.chatCount);
+      }
+    };
+    call();
   }, []);
 
   return (

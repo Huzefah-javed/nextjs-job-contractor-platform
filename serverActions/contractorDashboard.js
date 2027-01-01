@@ -103,6 +103,7 @@ export async function getContractorProjectEscrowStats() {
       data: { projects: res1, ...res2[0] },
     };
   } catch (error) {
+    // console.log(error);
     return { success: false };
   }
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const authAndGetUser = async () => {
@@ -17,13 +17,20 @@ export const authAndGetUser = async () => {
 
   if (sessionCookie) {
     try {
+      const h = await headers();
+      const host = h.get("host");
+      const proto = h.get("x-forwarded-proto") ?? "http";
+      const origin = `${proto}://${host}`;
       const value = jwt.verify(sessionCookie, process.env.JWT_SECRET);
       if (!value) return redirect("/login");
 
-      const response = await fetch(`/api/refreshToken`, {
+      const response = await fetch(`${origin}/api/refreshToken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: value.userId }),
+        body: JSON.stringify({
+          userId: value.userId,
+          sessionId: value.sessionId,
+        }),
       });
 
       if (!response.ok) {
@@ -31,7 +38,6 @@ export const authAndGetUser = async () => {
       }
 
       const data = await response.json();
-
       const token = jwt.sign(data.data, process.env.JWT_SECRET, {
         expiresIn: "15m",
       });
@@ -43,7 +49,7 @@ export const authAndGetUser = async () => {
         path: "/",
         maxAge: 15 * 60,
       });
-      return { success: true, ...token };
+      return { success: true, ...data.data };
     } catch (err) {
       console.log(err);
       return { success: false };

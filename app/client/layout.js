@@ -7,6 +7,7 @@ import { authAndGetUser } from "@/helpers/authAndGetUser";
 import socket from "@/config/socket.config";
 import { toast } from "react-toastify";
 import NotificationDrawer from "../components/NotificationDrawer";
+import { sideBarDataAction } from "@/serverActions/sideMenuData";
 
 export default function ClientLayout({ children }) {
   const [msgCount, setMsgCount] = useState(0);
@@ -22,10 +23,10 @@ export default function ClientLayout({ children }) {
       socket.emit("joinAllRooms", { userId: res.id });
     }
     socket.on("connect", () => {
-      console.log("connected to sockets")
+      console.log("connected to sockets");
       joinRooms();
     });
-    
+
     if (socket.disconnected) {
       socket.connect();
     } else {
@@ -51,7 +52,8 @@ export default function ClientLayout({ children }) {
   }, [pathname]);
 
   useEffect(() => {
-    const handleOnlineDetected = (roomId) => socket.emit("onlineStatusSend", roomId);
+    const handleOnlineDetected = (roomId) =>
+      socket.emit("onlineStatusSend", roomId);
     socket.on("onlineUserDetected", handleOnlineDetected);
     return () => {
       socket.off("onlineUserDetected", handleOnlineDetected);
@@ -67,6 +69,17 @@ export default function ClientLayout({ children }) {
     return () => {
       socket.off("notification", handleNotification);
     };
+  }, []);
+
+  useEffect(() => {
+    const call = async () => {
+      const result = await sideBarDataAction();
+      if (result.success) {
+        setNotificationCount(result.notificationCount);
+        setMsgCount(result.chatCount);
+      }
+    };
+    call();
   }, []);
 
   return (

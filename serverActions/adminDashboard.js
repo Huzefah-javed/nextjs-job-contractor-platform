@@ -6,6 +6,8 @@ import { ProjectPost } from "@/schemas/project.schema.js";
 import { users } from "@/schemas/user.schema.js";
 
 export async function adminDashboardStats() {
+  const res = await authAndGetUser();
+  if (!res.success) return { success: false, message: "Unauthorized access" };
   await dbConnect();
   const [res1, res2, res3] = await Promise.all([
     users.aggregate([

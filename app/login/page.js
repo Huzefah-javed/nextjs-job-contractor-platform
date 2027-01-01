@@ -1,7 +1,4 @@
 "use client";
-
-import { authAndGetUser } from "@/helpers/authAndGetUser";
-import { isAlreadyLogin } from "@/serverActions/isAlreadyLogin";
 import { loginUserAction } from "@/serverActions/login";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,10 +23,13 @@ export default function Login() {
     if (state.role === "contractor") redirect("/contractor/dashboard");
   }
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const checkLogin = async () => {
       isLoading(true);
-      const response = await isAlreadyLogin();
+      const res = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
+      const response = await res.json();
       if (response.success) {
         redirect(response.redirectUrl);
       }

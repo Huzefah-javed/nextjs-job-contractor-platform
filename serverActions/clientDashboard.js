@@ -1,10 +1,10 @@
 "use server";
 
+import { dbConnect } from "@/config/db.config";
 import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { Escrow } from "@/schemas/escrow.schema";
 import { ProjectPost } from "@/schemas/project.schema";
 import mongoose from "mongoose";
-import { trackDynamicHoleInNavigation } from "next/dist/server/app-render/dynamic-rendering";
 
 export async function getUserProjectEscrowStats() {
   const res = await authAndGetUser();
@@ -102,6 +102,7 @@ export async function getUserProjectEscrowStats() {
       data: { activeProjects: res1, totalProposal, ...res2[0] },
     };
   } catch (error) {
+    console.log(error);
     return { success: false };
   }
 }

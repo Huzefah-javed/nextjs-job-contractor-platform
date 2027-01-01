@@ -5,9 +5,12 @@ export async function POST(request) {
   try {
     const { userId, sessionId } = await request.json();
     const sessionResponse = await authenticatingUser(sessionId, userId);
-    if (!sessionResponse) throw new Error("user session not found");
+    if (!sessionResponse)
+      return NextResponse.json({ success: false, message: "userId not found" });
     const res = await fetchAuthData(userId);
-    if (!res) throw new Error("user detail not found");
+    if (!res) {
+      return NextResponse.json({ success: false, message: "user not found" });
+    }
     return NextResponse.json({ success: true, data: res });
   } catch (error) {
     console.log(error);
