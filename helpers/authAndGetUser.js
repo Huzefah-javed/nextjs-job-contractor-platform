@@ -24,6 +24,8 @@ export const authAndGetUser = async () => {
       const value = jwt.verify(sessionCookie, process.env.JWT_SECRET);
       if (!value) return redirect("/login");
 
+      console.log("that is origin : ", { origin });
+
       const response = await fetch(`${origin}/api/refreshToken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
