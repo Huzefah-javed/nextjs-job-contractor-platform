@@ -1,6 +1,7 @@
 "use server";
 
 import { dbConnect } from "@/config/db.config";
+import { authAndGetUser } from "@/helpers/authAndGetUser";
 import { Escrow } from "@/schemas/escrow.schema.js";
 import { ProjectPost } from "@/schemas/project.schema.js";
 import { users } from "@/schemas/user.schema.js";
